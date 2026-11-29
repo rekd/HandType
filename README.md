@@ -91,28 +91,36 @@ Each final script grew out of earlier versions. The intermediate files are kept 
 so the development can be traced; their original filenames are also visible in the
 Git history. Use only the three main scripts for real work.
 
-### Data collection
-`datacollection_cmd.py` → `data_collection.py`
+### Phase 1 — only Random Forest, saved with pickle
+At first there was a single classifier: Random Forest, stored as `models/asl_model.pkl`
+using Python's `pickle`.
+- Trainer: `trainmodel(randomforest).py` → renamed `train_randomforest_pickle.py`
+- Tester: `test_randomforest.py` → renamed `test_randomforest_model_pickle.py`
 
-The first collector was command-line only (type a letter, press **S** to save). That
-version is preserved as `data_collection_cmd.py`. It became the Tkinter GUI app
-`data_collection.py` with auto-record, undo/delete, and keyboard shortcuts.
+### Phase 2 — switch to joblib
+The model format was changed from pickle to joblib, which handles scikit-learn objects
+better. The model became `models/asl_model.joblib`.
 
-### Model training
-`trainmodel(randomforest).py` → `train_randomforest_pickle.py` → `trainmodel_joblib.py` → `compare_models.py` → `trainmodel_joblib(bestmodel).py` → `train_model.py`
+### Phase 3 — compare several models and keep the best
+Instead of assuming Random Forest was the best choice, four classifiers — Random
+Forest, SVM, MLP Neural Network, and K-Nearest Neighbours — were run side by side,
+scored, and the winner was saved. This was experimentation/testing:
+- Terminal comparison: `trainmodel_joblib.py` → renamed `compare_models.py`
+- Tester with confidence threshold: `test_joblib.py` → renamed `test_model_joblib.py`
 
-The original trainer used pandas + Random Forest and saved a pickle file. It was
-rebuilt around joblib to compare four classifiers in the terminal, and finally became
-the GUI trainer `train_model.py` with jitter-noise testing and confidence-based winner
-selection. `models/asl_model.pkl` is the artifact of the first stage;
-`models/asl_model.joblib` is the artifact of the final stage.
+These `test_*` and `compare_models.py` files exist to try out and evaluate models.
+They are **not** the finished application.
 
-### Testing → the final app
-`test_randomforest.py` → `test_randomforest_model_pickle.py` → `test_joblib.py` → `test_model_joblib.py` → `run_main.py`
+### Phase 4 — the main program
+`trainmodel_joblib(bestmodel).py` → renamed `train_model.py` turned the comparison
+into a GUI trainer with jitter-noise testing and confidence-based winner selection.
+`run_main.py` is the **main program**: the real-time translator that loads the winning
+model, smooths live predictions, builds a sentence, and types it to the keyboard.
 
-The pickle-model tester was rebuilt for the joblib model (adding a confidence
-threshold), then grew into the full real-time translator `run_main.py` with live
-prediction smoothing, sentence building, and typing to the keyboard.
+### Data collection, in parallel
+`datacollection_cmd.py` → `data_collection.py`. The first collector was command-line
+only (type a letter, press **S** to save); it became the Tkinter GUI app with
+auto-record, undo/delete, and keyboard shortcuts.
 
 ### Removed entirely
 `path_test.py` (originally `import os.py`, a scratch file used to work out file paths),
