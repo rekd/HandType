@@ -4,32 +4,35 @@ A real-time **American Sign Language (ASL) sign recognition** app built with a w
 MediaPipe hand landmarks, and scikit-learn classifiers. It detects the sign you make,
 builds up a sentence, and can type it into any other window on your computer.
 
-## Folder structure
+## Directory map
 
 ```
 HandType/
-├── data/                              dataset
-│   └── asl_data.csv
-├── models/                            trained model files
-│   ├── asl_model.joblib
-│   ├── asl_model.pkl
-│   └── hand_landmarker.task
-├── legacy/                            old experiments, kept for reference
-│   ├── data_collection_cmd.py
-│   ├── train_multiple.py
-│   ├── train_randomforest(usingpickle).py
-│   ├── test_model_joblib.py
-│   └── test_randomforest(usingpickle).py
-├── run_main.py                        main program
-├── data_collection.py                 collect data (GUI)
-├── train_model.py                     train the model (GUI)
-├── README.md
+│
+├── data/
+│   └── asl_data.csv                samples written by data_collection.py
+│
+├── models/
+│   ├── asl_model.joblib            the model run_main.py loads
+│   ├── asl_model.pkl               old pickle model, kept for reference
+│   └── hand_landmarker.task        MediaPipe hand model
+│
+├── legacy/                         old versions, kept so the changes are traceable
+│   ├── data_collection_cmd.py      collector before the GUI
+│   ├── train_randomforest(usingpickle).py   first trainer
+│   ├── train_multiple.py           four-model comparison in the terminal
+│   ├── test_model_joblib.py        webcam test for the joblib model
+│   └── test_randomforest(usingpickle).py    webcam test for the pickle model
+│
+├── data_collection.py              collect samples
+├── train_model.py                  train the model
+├── run_main.py                     the app
 ├── requirements.txt
-└── .gitignore
+├── .gitignore
+└── README.md
 ```
 
-Only the three scripts at the root are needed for normal use. Everything inside
-`legacy/` is preserved to show how the project developed.
+Anything in `legacy/` is old. The three `.py` files at the top level are the ones to use.
 
 ## How it works (3 steps)
 
@@ -176,3 +179,25 @@ and `images/` (sample images from that experiment).
 > Note: the pickle-era scripts build **115** features, while the joblib-era scripts
 > (`train_model.py` and `run_main.py`) build **123**. They are not compatible with each
 > other — use only `data_collection.py`, `train_model.py`, and `run_main.py`.
+
+## Roadmap
+
+Still to do:
+
+- More samples in `data/asl_data.csv` — the model is only as good as the data it sees
+- A confidence cutoff in `run_main.py` so shaky predictions never reach the text
+- Punctuation signs, not just letters and a space
+- Camera index and file paths in a config file instead of hard-coded
+- A small smoke test that loads the model and checks one prediction
+- A LICENSE file, if this is going public
+
+## Setup checklist
+
+- [ ] Python 3.12 available (`python --version`)
+- [ ] `python -m venv .venv`
+- [ ] `.venv\Scripts\Activate.ps1` (Linux/macOS: `source .venv/bin/activate`)
+- [ ] `pip install -r requirements.txt`
+- [ ] Webcam connected and not open in another app
+- [ ] `python data_collection.py` — collect samples
+- [ ] `python train_model.py` — train and save the winner
+- [ ] `python run_main.py` — run the app
