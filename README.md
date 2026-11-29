@@ -111,16 +111,23 @@ scored, and the winner was saved. This was experimentation/testing:
 These `test_*` and `compare_models.py` files exist to try out and evaluate models.
 They are **not** the finished application.
 
-### Phase 4 — the main program
-`trainmodel_joblib(bestmodel).py` → renamed `train_model.py` turned the comparison
-into a GUI trainer with jitter-noise testing and confidence-based winner selection.
-`run_main.py` is the **main program**: the real-time translator that loads the winning
-model, smooths live predictions, builds a sentence, and types it to the keyboard.
+### Phase 4 — every newest script moves from command line to a Tkinter GUI
+When the final versions were written, all of them were converted from command-line
+programs into Tkinter GUI applications:
+- `datacollection_cmd.py` → `data_collection.py` — GUI collector with a live camera
+  feed, auto-record, undo/delete, and keyboard shortcuts
+- `trainmodel_joblib(bestmodel).py` → `train_model.py` — GUI trainer that shows model
+  results in a text box, with jitter-noise testing and confidence-based winner selection
+- `test_model_joblib.py` → `run_main.py` — the GUI real-time translator
 
-### Data collection, in parallel
-`datacollection_cmd.py` → `data_collection.py`. The first collector was command-line
-only (type a letter, press **S** to save); it became the Tkinter GUI app with
-auto-record, undo/delete, and keyboard shortcuts.
+`run_main.py` is the **main program**: it loads the winning model from
+`models/asl_model.joblib`, smooths live predictions over 10 frames, and builds a sentence.
+
+### Phase 5 — text as keyboard input
+After the GUI build of `run_main.py` was working, a new feature was added: **typing the
+compiled text as real keyboard input**. With `pyautogui`, pressing **T** starts a
+3-second countdown (so you can click the window you want to type into) and then types
+the compiled sentence character by character into any application.
 
 ### Removed entirely
 `path_test.py` (originally `import os.py`, a scratch file used to work out file paths),
