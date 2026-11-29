@@ -176,7 +176,3 @@ and `images/` (sample images from that experiment).
 > Note: the pickle-era scripts build **115** features, while the joblib-era scripts
 > (`train_model.py` and `run_main.py`) build **123**. They are not compatible with each
 > other — use only `data_collection.py`, `train_model.py`, and `run_main.py`.
-
-## License
-
-Add a license here if you want to share this project publicly.
