@@ -4,6 +4,89 @@ A real-time **American Sign Language (ASL) sign recognition** app built with a w
 MediaPipe hand landmarks, and scikit-learn classifiers. It detects the sign you make,
 builds up a sentence, and can type it into any other window on your computer.
 
+## Feature checklist
+
+Working now:
+
+- [x] Webcam hand tracking with MediaPipe through cvzone
+- [x] Tkinter GUI for collecting samples from the camera
+- [x] Save, undo and delete samples, plus auto-record and keyboard shortcuts
+- [x] 42 wrist-relative landmark values per sample
+- [x] 123 engineered features from those landmarks
+- [x] Compare Random Forest, SVM, MLP and KNN, save the winner with joblib
+- [x] GUI trainer with jitter-noise testing and confidence-based winner
+- [x] Live prediction with 10-frame smoothing and confidence display
+- [x] Build a sentence from signs, with space, backspace and clear
+- [x] Type the compiled text into another window using pyautogui
+- [x] `data/` and `models/` folders, created automatically if missing
+- [x] Old scripts kept in `legacy/`
+
+Not done yet:
+
+- [ ] More samples in `data/asl_data.csv`, especially for weak signs
+- [ ] Better typing experience — fewer steps and more reliable output
+- [ ] Collect, train and run from a single app
+- [ ] Camera index and file paths in a config file instead of hard-coded
+- [ ] Punctuation signs alongside letters
+- [ ] Visual legend of hand shapes for all signs, opened with a button in the app
+
+## Roadmap
+
+Where the project came from, and where it goes next.
+
+### Where it came from
+
+Phase 1 — only Random Forest, saved with pickle.
+At first there was a single classifier: Random Forest, stored as `models/asl_model.pkl`
+using Python's `pickle`.
+- Trainer: `trainmodel(randomforest).py` → renamed `train_randomforest(usingpickle).py`
+- Tester: `test_randomforest.py` → renamed `test_randomforest(usingpickle).py`
+
+Phase 2 — switch to joblib.
+The model format was changed from pickle to joblib, which handles scikit-learn objects
+better. The model became `models/asl_model.joblib`.
+
+Phase 3 — compare several models and keep the best.
+Instead of assuming Random Forest was the best choice, four classifiers — Random
+Forest, SVM, MLP Neural Network, and K-Nearest Neighbours — were run side by side,
+scored, and the winner was saved. This was experimentation/testing:
+- Terminal comparison: `trainmodel_joblib.py` → renamed `train_multiple.py`
+- Tester with confidence threshold: `test_joblib.py` → renamed `test_model_joblib.py`
+
+These `test_*` and `train_multiple.py` files exist to try out and evaluate models.
+They are **not** the finished application.
+
+Phase 4 — every newest script moves from command line to a Tkinter GUI.
+When the final versions were written, all of them were converted from command-line
+programs into Tkinter GUI applications:
+- `datacollection_cmd.py` → `data_collection.py` — GUI collector with a live camera
+  feed, auto-record, undo/delete, and keyboard shortcuts
+- `trainmodel_joblib(bestmodel).py` → `train_model.py` — GUI trainer that shows model
+  results in a text box, with jitter-noise testing and confidence-based winner selection
+- `test_model_joblib.py` → `run_main.py` — the GUI real-time translator
+
+`run_main.py` is the **main program**: it loads the winning model from
+`models/asl_model.joblib`, smooths live predictions over 10 frames, and builds a sentence.
+
+Phase 5 — text as keyboard input.
+After the GUI build of `run_main.py` was working, a new feature was added: **typing the
+compiled text as real keyboard input**. With `pyautogui`, pressing **T** starts a
+3-second countdown (so you can click the window you want to type into) and then types
+the compiled sentence character by character into any application.
+
+Removed entirely:
+`path_test.py` (originally `import os.py`, a scratch file used to work out file paths),
+`Model/` (early Teachable Machine experiment with `keras_model.h5` and `labels.txt`),
+and `images/` (sample images from that experiment).
+
+### Where it's going
+
+1. Collect more samples and add punctuation signs.
+2. Move the camera index and file paths into a config file.
+3. Make typing to keyboard quicker and less awkward.
+4. Add a visual legend of every sign, opened with a button in the app.
+5. Fold collecting, training and running into one app.
+
 ## Directory map
 
 ```
@@ -33,6 +116,10 @@ HandType/
 ```
 
 Anything in `legacy/` is old. The three `.py` files at the top level are the ones to use.
+
+The pickle-era scripts build **115** features, while the joblib-era scripts
+(`train_model.py` and `run_main.py`) build **123**. They are not compatible with each
+other — use only `data_collection.py`, `train_model.py`, and `run_main.py`.
 
 ## How it works (3 steps)
 
@@ -126,92 +213,3 @@ python run_main.py
 | `README.md` | This documentation |
 | `requirements.txt` | Python package list for setup |
 | `.gitignore` | Keeps `.venv/`, caches, and unused files out of Git |
-
-## How the project evolved
-
-Each final script grew out of earlier versions. The intermediate files are kept here
-so the development can be traced; their original filenames are also visible in the
-Git history. Use only the three main scripts for real work.
-
-### Phase 1 — only Random Forest, saved with pickle
-At first there was a single classifier: Random Forest, stored as `models/asl_model.pkl`
-using Python's `pickle`.
-- Trainer: `trainmodel(randomforest).py` → renamed `train_randomforest(usingpickle).py`
-- Tester: `test_randomforest.py` → renamed `test_randomforest(usingpickle).py`
-
-### Phase 2 — switch to joblib
-The model format was changed from pickle to joblib, which handles scikit-learn objects
-better. The model became `models/asl_model.joblib`.
-
-### Phase 3 — compare several models and keep the best
-Instead of assuming Random Forest was the best choice, four classifiers — Random
-Forest, SVM, MLP Neural Network, and K-Nearest Neighbours — were run side by side,
-scored, and the winner was saved. This was experimentation/testing:
-- Terminal comparison: `trainmodel_joblib.py` → renamed `train_multiple.py`
-- Tester with confidence threshold: `test_joblib.py` → renamed `test_model_joblib.py`
-
-These `test_*` and `train_multiple.py` files exist to try out and evaluate models.
-They are **not** the finished application.
-
-### Phase 4 — every newest script moves from command line to a Tkinter GUI
-When the final versions were written, all of them were converted from command-line
-programs into Tkinter GUI applications:
-- `datacollection_cmd.py` → `data_collection.py` — GUI collector with a live camera
-  feed, auto-record, undo/delete, and keyboard shortcuts
-- `trainmodel_joblib(bestmodel).py` → `train_model.py` — GUI trainer that shows model
-  results in a text box, with jitter-noise testing and confidence-based winner selection
-- `test_model_joblib.py` → `run_main.py` — the GUI real-time translator
-
-`run_main.py` is the **main program**: it loads the winning model from
-`models/asl_model.joblib`, smooths live predictions over 10 frames, and builds a sentence.
-
-### Phase 5 — text as keyboard input
-After the GUI build of `run_main.py` was working, a new feature was added: **typing the
-compiled text as real keyboard input**. With `pyautogui`, pressing **T** starts a
-3-second countdown (so you can click the window you want to type into) and then types
-the compiled sentence character by character into any application.
-
-### Removed entirely
-`path_test.py` (originally `import os.py`, a scratch file used to work out file paths),
-`Model/` (early Teachable Machine experiment with `keras_model.h5` and `labels.txt`),
-and `images/` (sample images from that experiment).
-
-> Note: the pickle-era scripts build **115** features, while the joblib-era scripts
-> (`train_model.py` and `run_main.py`) build **123**. They are not compatible with each
-> other — use only `data_collection.py`, `train_model.py`, and `run_main.py`.
-
-## Roadmap
-
-What comes next, roughly in this order:
-
-1. Collect more samples and add punctuation signs.
-2. Move the camera index and file paths into a config file.
-3. Make typing to keyboard quicker and less awkward.
-4. Add a visual legend of every sign, opened with a button in the app.
-5. Fold collecting, training and running into one app.
-
-## Feature checklist
-
-Working now:
-
-- [x] Webcam hand tracking with MediaPipe through cvzone
-- [x] Tkinter GUI for collecting samples from the camera
-- [x] Save, undo and delete samples, plus auto-record and keyboard shortcuts
-- [x] 42 wrist-relative landmark values per sample
-- [x] 123 engineered features from those landmarks
-- [x] Compare Random Forest, SVM, MLP and KNN, save the winner with joblib
-- [x] GUI trainer with jitter-noise testing and confidence-based winner
-- [x] Live prediction with 10-frame smoothing and confidence display
-- [x] Build a sentence from signs, with space, backspace and clear
-- [x] Type the compiled text into another window using pyautogui
-- [x] `data/` and `models/` folders, created automatically if missing
-- [x] Old scripts kept in `legacy/`
-
-Not done yet:
-
-- [ ] More samples in `data/asl_data.csv`, especially for weak signs
-- [ ] Better typing experience — fewer steps and more reliable output
-- [ ] Collect, train and run from a single app
-- [ ] Camera index and file paths in a config file instead of hard-coded
-- [ ] Punctuation signs alongside letters
-- [ ] Visual legend of hand shapes for all signs, opened with a button in the app
