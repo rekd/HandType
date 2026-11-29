@@ -4,7 +4,7 @@ import cv2
 from cvzone.HandTrackingModule import HandDetector
 import joblib
 
-base_dir = os.path.dirname(os.path.abspath(__file__))
+base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # project root (this script lives in legacy/)
 model = joblib.load(os.path.join(base_dir, "models", "asl_model.joblib"))
 
 # Single-core is faster for 1-row real-time webcam frames

@@ -4,7 +4,7 @@ import pickle
 import os
 import math
 
-base_dir = os.path.dirname(os.path.abspath(__file__))
+base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # project root (this script lives in legacy/)
 with open(os.path.join(base_dir, "models", "asl_model.pkl"), "rb") as f:
     model = pickle.load(f)
 

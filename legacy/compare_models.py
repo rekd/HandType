@@ -11,7 +11,7 @@ from sklearn.svm import SVC                                           #support v
 from sklearn.neural_network import MLPClassifier                      #a neural network classifier with layers of connecton neurons
 from sklearn.neighbors import KNeighborsClassifier                    #k nearest neighbours
 
-base_dir = os.path.dirname(os.path.abspath(__file__))              # project root
+base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # project root (this script lives in legacy/)
 data_dir = os.path.join(base_dir, "data")                          # data/ folder
 models_dir = os.path.join(base_dir, "models")                      # models/ folder
 os.makedirs(models_dir, exist_ok=True)                             # create it if missing

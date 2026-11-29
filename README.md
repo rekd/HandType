@@ -14,18 +14,22 @@ HandType/
 │   ├── asl_model.joblib
 │   ├── asl_model.pkl
 │   └── hand_landmarker.task
+├── legacy/                            old experiments, kept for reference
+│   ├── data_collection_cmd.py
+│   ├── compare_models.py
+│   ├── train_randomforest_pickle.py
+│   ├── test_model_joblib.py
+│   └── test_randomforest_model_pickle.py
 ├── run_main.py                        main program
 ├── data_collection.py                 collect data (GUI)
 ├── train_model.py                     train the model (GUI)
-├── compare_models.py                  experiment: model comparison
-├── train_randomforest_pickle.py       experiment: first trainer
-├── test_model_joblib.py               experiment: joblib tester
-├── test_randomforest_model_pickle.py  experiment: pickle tester
-├── data_collection_cmd.py             experiment: original command-line collector
 ├── README.md
 ├── requirements.txt
 └── .gitignore
 ```
+
+Only the three scripts at the root are needed for normal use. Everything inside
+`legacy/` is preserved to show how the project developed.
 
 ## How it works (3 steps)
 
@@ -94,23 +98,23 @@ python run_main.py
 | File | Purpose |
 | --- | --- |
 | `data_collection.py` | GUI webcam tool that records landmark samples into `data/asl_data.csv` |
-| `data_collection_cmd.py` | Original command-line collector — the version `data_collection.py` grew from |
+| `legacy/data_collection_cmd.py` | Original command-line collector — the version `data_collection.py` grew from |
 | `data/asl_data.csv` | Collected dataset (1,706 samples) |
 
 ### Model training
 | File | Purpose |
 | --- | --- |
 | `train_model.py` | GUI trainer that compares 4 classifiers and saves `models/asl_model.joblib` |
-| `compare_models.py` | Intermediate terminal-based 4-model comparison, between the pickle trainer and the GUI trainer |
-| `train_randomforest_pickle.py` | Original trainer that `train_model.py` grew from, producing `models/asl_model.pkl` |
+| `legacy/compare_models.py` | Intermediate terminal-based 4-model comparison, between the pickle trainer and the GUI trainer |
+| `legacy/train_randomforest_pickle.py` | Original trainer that `train_model.py` grew from, producing `models/asl_model.pkl` |
 | `models/asl_model.joblib` | Winning trained classifier + its name, used by `run_main.py` |
 | `models/asl_model.pkl` | Earlier pickle-format Random Forest model |
 
 ### Testing / experiments
 | File | Purpose |
 | --- | --- |
-| `test_model_joblib.py` | Intermediate webcam tester — one of the steps that led to `run_main.py` |
-| `test_randomforest_model_pickle.py` | Earliest webcam tester, for the original pickle model |
+| `legacy/test_model_joblib.py` | Intermediate webcam tester — one of the steps that led to `run_main.py` |
+| `legacy/test_randomforest_model_pickle.py` | Earliest webcam tester, for the original pickle model |
 
 ### Assets & setup
 | File | Purpose |

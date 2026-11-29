@@ -32,7 +32,7 @@ def upgrade_features(row_42):
 
     return extra
 
-base_dir = os.path.dirname(os.path.abspath(__file__))              # project root
+base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # project root (this script lives in legacy/)
 data_dir = os.path.join(base_dir, "data")                          # data/ folder
 models_dir = os.path.join(base_dir, "models")                      # models/ folder
 os.makedirs(models_dir, exist_ok=True)                             # create it if missing
