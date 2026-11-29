@@ -154,8 +154,8 @@ python run_main.py
 
 ### Where It's Going Next
 1. Expand `data/asl_data.csv` with more samples and add punctuation gestures.
-2. Move camera index and file paths into a central configuration file.
-3. Streamline keyboard output so typing into external apps feels faster and more seamless.
+2. Streamline keyboard output so typing into external apps feels faster and more seamless.
+3. Move camera index and file paths into a central configuration file.
 4. Add an in-app visual sign legend popup showing all supported hand shapes.
 5. Unify data collection, model training, and live translation into a single all-in-one interface.
 
