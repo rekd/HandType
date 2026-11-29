@@ -1,4 +1,4 @@
-# Sign Recognition System
+# HandType — Sign Recognition System
 
 A real-time **American Sign Language (ASL) sign recognition** app built with a webcam,
 MediaPipe hand landmarks, and scikit-learn classifiers. It detects the sign you make,
@@ -6,7 +6,7 @@ builds up a sentence, and can type it into any other window on your computer.
 
 ## How it works (3 steps)
 
-### 1. Collect data — `datacollection.py`
+### 1. Collect data — `data_collection.py`
 Opens a Tkinter GUI with the live webcam feed. Type a letter, then press **S** (or click
 *Save Sample*) to store one sample. Each sample is the 21 MediaPipe hand landmarks
 normalized relative to the wrist into **42 numbers**, saved as a row in `asl_data.csv`.
@@ -15,14 +15,14 @@ Shortcuts: **Enter** = set letter · **S** = save sample · **Backspace** = undo
 **Delete** = delete all samples for the active letter · **Esc** = quit.
 There is also an *Auto-Record* button for saving samples continuously.
 
-### 2. Train a model — `trainmodel_joblib(bestmodel).py`
+### 2. Train a model — `train_model.py`
 Loads `asl_data.csv` and expands each sample from 42 to **123 geometric features**
 (distances between the thumb, fingertips, and knuckles). It then compares four
 classifiers — Random Forest, SVM, MLP Neural Network, and K-Nearest Neighbours —
 adds a small amount of random "hand shake" noise to the test set, and saves the
 winning model plus its name into `asl_model.joblib`. Results appear in the GUI window.
 
-### 3. Run the translator — `runmain.py`
+### 3. Run the translator — `run_main.py`
 Loads `asl_model.joblib`, predicts your sign live from the webcam, smooths the
 prediction over the last 10 frames to stop flickering, and shows a confidence
 percentage. Use the buttons to build a sentence, then press **T** to type it into
@@ -54,44 +54,44 @@ On Linux/macOS, activate with `source .venv/bin/activate` instead.
 Run the three scripts in order:
 
 ```powershell
-python datacollection.py
-python "trainmodel_joblib(bestmodel).py"
-python runmain.py
+python data_collection.py
+python train_model.py
+python run_main.py
 ```
 
-> The quotes around `trainmodel_joblib(bestmodel).py` are needed because of the
-> parentheses in the filename.
-
-## Project files
+## Current project files
 
 | File | Purpose |
 | --- | --- |
-| `datacollection.py` | GUI webcam tool that records landmark samples into `asl_data.csv` |
-| `trainmodel_joblib(bestmodel).py` | GUI trainer that compares 4 classifiers and saves `asl_model.joblib` |
-| `runmain.py` | Final real-time translator app |
+| `data_collection.py` | GUI webcam tool that records landmark samples into `asl_data.csv` |
+| `train_model.py` | GUI trainer that compares 4 classifiers and saves `asl_model.joblib` |
+| `run_main.py` | Final real-time translator app |
 | `asl_data.csv` | Collected dataset (1,706 samples) |
-| `asl_model.joblib` | Winning trained classifier + its name, used by `runmain.py` |
+| `asl_model.joblib` | Winning trained classifier + its name, used by `run_main.py` |
 | `asl_model.pkl` | Earlier pickle-format Random Forest model |
 | `hand_landmarker.task` | MediaPipe hand landmark model asset |
 
-## Older iterations (kept for reference)
+## Older iterations
 
-These are earlier versions of the project. They are kept to show how it developed,
-but the three scripts above are the ones to use:
+These files show how the project developed. They were renamed in a later commit, so
+their **original names are still visible in the Git history**. Use only the three
+scripts listed above.
 
-| File | What it was |
-| --- | --- |
-| `datacollection_cmd.py` | First command-line data collector (press S to save) |
-| `trainmodel(randomforest).py` | First ML prototype using pandas + pickle |
-| `test_randomforest.py` | Manual webcam tester for the pickle model |
-| `trainmodel_joblib.py` | Terminal-based 4-model comparison |
-| `test_joblib.py` | Manual webcam tester for the joblib model |
-| `import os.py` | Small scratch file used to work out file paths |
-| `Model/` | Early Teachable Machine experiment (`keras_model.h5`, `labels.txt`) |
+| Current file | Original filename | What it was |
+| --- | --- | --- |
+| `data_collection_cmd.py` | `datacollection_cmd.py` | First command-line data collector (press S to save) |
+| `train_randomforest.py` | `trainmodel(randomforest).py` | First ML prototype using pandas + pickle |
+| `test_randomforest.py` | `test_randomforest.py` | Manual webcam tester for the pickle model |
+| `compare_models.py` | `trainmodel_joblib.py` | Terminal-based 4-model comparison |
+| `test_joblib.py` | `test_joblib.py` | Manual webcam tester for the joblib model |
+| `path_test.py` | `import os.py` | Small scratch file used to work out file paths |
+
+Also removed in later commits: `Model/` (early Teachable Machine experiment with
+`keras_model.h5` and `labels.txt`) and `images/` (sample images from that experiment).
 
 > Note: the older test scripts build **115** features, while the final trainer and
-> `runmain.py` both build **123**. They are not compatible with each other — use only
-> the final three scripts listed in "Project files".
+> `run_main.py` both build **123**. They are not compatible with each other — use only
+> the final three scripts listed in "Current project files".
 
 ## License
 
