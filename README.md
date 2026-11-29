@@ -73,39 +73,55 @@ python run_main.py
 | File | Purpose |
 | --- | --- |
 | `data_collection.py` | GUI webcam tool that records landmark samples into `data/asl_data.csv` |
-| `data_collection_cmd.py` | Command-line version of the collector |
+| `data_collection_cmd.py` | Original command-line collector — the version `data_collection.py` grew from |
 | `train_model.py` | GUI trainer that compares 4 classifiers and saves `models/asl_model.joblib` |
-| `compare_models.py` | Terminal-based version of the model comparison |
-| `train_randomforest_pickle.py` | Early Random Forest trainer producing `models/asl_model.pkl` |
-| `test_model_joblib.py` | Manual webcam tester for the joblib model |
-| `test_randomforest_model_pickle.py` | Manual webcam tester for the pickle model |
+| `compare_models.py` | Intermediate terminal-based 4-model comparison, between the pickle trainer and the GUI trainer |
+| `train_randomforest_pickle.py` | Original trainer that `train_model.py` grew from, producing `models/asl_model.pkl` |
+| `test_model_joblib.py` | Intermediate webcam tester — one of the steps that led to `run_main.py` |
+| `test_randomforest_model_pickle.py` | Earliest webcam tester, for the original pickle model |
 | `run_main.py` | Final real-time translator app |
 | `data/asl_data.csv` | Collected dataset (1,706 samples) |
 | `models/asl_model.joblib` | Winning trained classifier + its name, used by `run_main.py` |
 | `models/asl_model.pkl` | Earlier pickle-format Random Forest model |
 | `models/hand_landmarker.task` | MediaPipe hand landmark model asset |
 
-## Older iterations
+## How the project evolved
 
-These files show how the project developed. They were renamed in a later commit, so
-their **original names are still visible in the Git history**. Use only the three
-main scripts above.
+Each final script grew out of earlier versions. The intermediate files are kept here
+so the development can be traced; their original filenames are also visible in the
+Git history. Use only the three main scripts for real work.
 
-| Current file | Original filename | What it was |
-| --- | --- | --- |
-| `data_collection_cmd.py` | `datacollection_cmd.py` | First command-line data collector (press S to save) |
-| `train_randomforest_pickle.py` | `trainmodel(randomforest).py` | First ML prototype using pandas + pickle |
-| `test_randomforest_model_pickle.py` | `test_randomforest.py` | Manual webcam tester for the pickle model |
-| `compare_models.py` | `trainmodel_joblib.py` | Terminal-based 4-model comparison |
-| `test_model_joblib.py` | `test_joblib.py` | Manual webcam tester for the joblib model |
+### Data collection
+`datacollection_cmd.py` → `data_collection.py`
 
-Also removed in later commits: `path_test.py` (originally `import os.py`, a scratch
-file used to work out file paths), `Model/` (early Teachable Machine experiment with
-`keras_model.h5` and `labels.txt`), and `images/` (sample images from that experiment).
+The first collector was command-line only (type a letter, press **S** to save). That
+version is preserved as `data_collection_cmd.py`. It became the Tkinter GUI app
+`data_collection.py` with auto-record, undo/delete, and keyboard shortcuts.
 
-> Note: the older test scripts build **115** features, while the final trainer and
-> `run_main.py` both build **123**. They are not compatible with each other — use only
-> the main three scripts listed in "Current project files".
+### Model training
+`trainmodel(randomforest).py` → `train_randomforest_pickle.py` → `trainmodel_joblib.py` → `compare_models.py` → `trainmodel_joblib(bestmodel).py` → `train_model.py`
+
+The original trainer used pandas + Random Forest and saved a pickle file. It was
+rebuilt around joblib to compare four classifiers in the terminal, and finally became
+the GUI trainer `train_model.py` with jitter-noise testing and confidence-based winner
+selection. `models/asl_model.pkl` is the artifact of the first stage;
+`models/asl_model.joblib` is the artifact of the final stage.
+
+### Testing → the final app
+`test_randomforest.py` → `test_randomforest_model_pickle.py` → `test_joblib.py` → `test_model_joblib.py` → `run_main.py`
+
+The pickle-model tester was rebuilt for the joblib model (adding a confidence
+threshold), then grew into the full real-time translator `run_main.py` with live
+prediction smoothing, sentence building, and typing to the keyboard.
+
+### Removed entirely
+`path_test.py` (originally `import os.py`, a scratch file used to work out file paths),
+`Model/` (early Teachable Machine experiment with `keras_model.h5` and `labels.txt`),
+and `images/` (sample images from that experiment).
+
+> Note: the pickle-era scripts build **115** features, while the joblib-era scripts
+> (`train_model.py` and `run_main.py`) build **123**. They are not compatible with each
+> other — use only `data_collection.py`, `train_model.py`, and `run_main.py`.
 
 ## License
 
