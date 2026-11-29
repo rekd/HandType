@@ -16,9 +16,10 @@ import platform
 import tkinter as tk
 from tkinter import messagebox
 
-base_dir = os.path.dirname(os.path.abspath(__file__))
-csv_file = os.path.join(base_dir,"asl_data.csv")
-model_file = os.path.join(base_dir,"asl_model.joblib")
+base_dir = os.path.dirname(os.path.abspath(__file__))          # models/ folder
+data_dir = os.path.join(os.path.dirname(base_dir), "data")     # data/ folder
+csv_file = os.path.join(data_dir, "asl_data.csv")
+model_file = os.path.join(base_dir, "asl_model.joblib")
 
 #function to increase the features of each sample by using more parameters that help model better distinguish our data f
 def upgrade_features(row_42):

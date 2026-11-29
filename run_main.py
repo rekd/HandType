@@ -14,8 +14,8 @@ from PIL import Image, ImageTk                          #imports Pillow library 
 
 
 #path to the saved trained model file
-base_dir = os.path.dirname(os.path.abspath(__file__))
-model_file = os.path.join(base_dir, "asl_model.joblib")
+base_dir = os.path.dirname(os.path.abspath(__file__))              # project root
+model_file = os.path.join(base_dir, "models", "asl_model.joblib")   # models/ folder
 
 if not os.path.exists(model_file):
     print("Error: 'asl_model.joblib' not found! Run train_model.py first.")
