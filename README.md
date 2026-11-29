@@ -182,22 +182,36 @@ and `images/` (sample images from that experiment).
 
 ## Roadmap
 
-Still to do:
+What comes next, roughly in this order:
 
-- More samples in `data/asl_data.csv` — the model is only as good as the data it sees
-- A confidence cutoff in `run_main.py` so shaky predictions never reach the text
-- Punctuation signs, not just letters and a space
-- Camera index and file paths in a config file instead of hard-coded
-- A small smoke test that loads the model and checks one prediction
-- A LICENSE file, if this is going public
+1. Collect more samples and add punctuation signs.
+2. Move the camera index and file paths into a config file.
+3. Make typing to keyboard quicker and less awkward.
+4. Add a visual legend of every sign, opened with a button in the app.
+5. Fold collecting, training and running into one app.
 
-## Setup checklist
+## Feature checklist
 
-- [ ] Python 3.12 available (`python --version`)
-- [ ] `python -m venv .venv`
-- [ ] `.venv\Scripts\Activate.ps1` (Linux/macOS: `source .venv/bin/activate`)
-- [ ] `pip install -r requirements.txt`
-- [ ] Webcam connected and not open in another app
-- [ ] `python data_collection.py` — collect samples
-- [ ] `python train_model.py` — train and save the winner
-- [ ] `python run_main.py` — run the app
+Working now:
+
+- [x] Webcam hand tracking with MediaPipe through cvzone
+- [x] Tkinter GUI for collecting samples from the camera
+- [x] Save, undo and delete samples, plus auto-record and keyboard shortcuts
+- [x] 42 wrist-relative landmark values per sample
+- [x] 123 engineered features from those landmarks
+- [x] Compare Random Forest, SVM, MLP and KNN, save the winner with joblib
+- [x] GUI trainer with jitter-noise testing and confidence-based winner
+- [x] Live prediction with 10-frame smoothing and confidence display
+- [x] Build a sentence from signs, with space, backspace and clear
+- [x] Type the compiled text into another window using pyautogui
+- [x] `data/` and `models/` folders, created automatically if missing
+- [x] Old scripts kept in `legacy/`
+
+Not done yet:
+
+- [ ] More samples in `data/asl_data.csv`, especially for weak signs
+- [ ] Better typing experience — fewer steps and more reliable output
+- [ ] Collect, train and run from a single app
+- [ ] Camera index and file paths in a config file instead of hard-coded
+- [ ] Punctuation signs alongside letters
+- [ ] Visual legend of hand shapes for all signs, opened with a button in the app
