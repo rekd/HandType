@@ -19,7 +19,9 @@ savecounter = 0                                 #counter for number of samples s
 
 #path to the sample csv file
 base_dir = os.path.dirname(os.path.abspath(__file__))      #get the directory of the current file
-csv_file = os.path.join(base_dir, "data", "asl_data.csv")     
+data_dir = os.path.join(base_dir, "data")                   #data/ folder
+os.makedirs(data_dir, exist_ok=True)                       #create the folder if it is missing
+csv_file = os.path.join(data_dir, "asl_data.csv")     
 
 
 #pairs of the 21 points joined by a bone in mediapipe hand skeleton for reference

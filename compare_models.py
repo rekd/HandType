@@ -12,8 +12,11 @@ from sklearn.neural_network import MLPClassifier                      #a neural 
 from sklearn.neighbors import KNeighborsClassifier                    #k nearest neighbours
 
 base_dir = os.path.dirname(os.path.abspath(__file__))              # project root
-csv_file = os.path.join(base_dir, "data", "asl_data.csv")
-model_file = os.path.join(base_dir, "models", "asl_model.joblib")
+data_dir = os.path.join(base_dir, "data")                          # data/ folder
+models_dir = os.path.join(base_dir, "models")                      # models/ folder
+os.makedirs(models_dir, exist_ok=True)                             # create it if missing
+csv_file = os.path.join(data_dir, "asl_data.csv")
+model_file = os.path.join(models_dir, "asl_model.joblib")
 
 #function to increase the features of each sample by using more parameters that help model better distinguish our data f
 def upgrade_features(row_42):

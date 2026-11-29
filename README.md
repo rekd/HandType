@@ -76,9 +76,9 @@ python run_main.py
 | `data_collection_cmd.py` | Command-line version of the collector |
 | `train_model.py` | GUI trainer that compares 4 classifiers and saves `models/asl_model.joblib` |
 | `compare_models.py` | Terminal-based version of the model comparison |
-| `train_randomforest.py` | Early Random Forest trainer producing `models/asl_model.pkl` |
-| `test_joblib.py` | Manual webcam tester for the joblib model |
-| `test_randomforest.py` | Manual webcam tester for the pickle model |
+| `train_randomforest_pickle.py` | Early Random Forest trainer producing `models/asl_model.pkl` |
+| `test_model_joblib.py` | Manual webcam tester for the joblib model |
+| `test_randomforest_model_pickle.py` | Manual webcam tester for the pickle model |
 | `run_main.py` | Final real-time translator app |
 | `data/asl_data.csv` | Collected dataset (1,706 samples) |
 | `models/asl_model.joblib` | Winning trained classifier + its name, used by `run_main.py` |
@@ -94,10 +94,10 @@ main scripts above.
 | Current file | Original filename | What it was |
 | --- | --- | --- |
 | `data_collection_cmd.py` | `datacollection_cmd.py` | First command-line data collector (press S to save) |
-| `train_randomforest.py` | `trainmodel(randomforest).py` | First ML prototype using pandas + pickle |
-| `test_randomforest.py` | `test_randomforest.py` | Manual webcam tester for the pickle model |
+| `train_randomforest_pickle.py` | `trainmodel(randomforest).py` | First ML prototype using pandas + pickle |
+| `test_randomforest_model_pickle.py` | `test_randomforest.py` | Manual webcam tester for the pickle model |
 | `compare_models.py` | `trainmodel_joblib.py` | Terminal-based 4-model comparison |
-| `test_joblib.py` | `test_joblib.py` | Manual webcam tester for the joblib model |
+| `test_model_joblib.py` | `test_joblib.py` | Manual webcam tester for the joblib model |
 
 Also removed in later commits: `path_test.py` (originally `import os.py`, a scratch
 file used to work out file paths), `Model/` (early Teachable Machine experiment with
