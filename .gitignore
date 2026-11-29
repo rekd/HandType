@@ -8,8 +8,9 @@ __pycache__/
 *.py[cod]
 *.pyc
 
-# Old sample images (no longer used by the project)
+# Old sample images and retired Teachable Machine model (no longer used)
 images/
+Model/
 
 # Editor / OS files
 .DS_Store
