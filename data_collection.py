@@ -35,7 +35,7 @@ current_points = None                           #stores the 21 hand landmarks of
 
 #path to the sample csv file
 base_dir = os.path.dirname(os.path.abspath(__file__))      #get the directory of the current file
-csv_file = os.path.join(base_dir, "asl_data.csv")     
+csv_file = os.path.join(base_dir, "data", "asl_data.csv")     
 
 
 

@@ -7,14 +7,14 @@ builds up a sentence, and can type it into any other window on your computer.
 ## Folder structure
 
 ```
-data/     data collection scripts + the dataset they produce
-models/   training/testing scripts + trained model files
-root      run_main.py (the final app), README, requirements
+data/     the dataset (asl_data.csv)
+models/   trained model files (asl_model.joblib, asl_model.pkl, hand_landmarker.task)
+root      all Python scripts, README.md, requirements.txt
 ```
 
 ## How it works (3 steps)
 
-### 1. Collect data — `data/data_collection.py`
+### 1. Collect data — `data_collection.py`
 Opens a Tkinter GUI with the live webcam feed. Type a letter, then press **S** (or click
 *Save Sample*) to store one sample. Each sample is the 21 MediaPipe hand landmarks
 normalized relative to the wrist into **42 numbers**, saved as a row in
@@ -24,7 +24,7 @@ Shortcuts: **Enter** = set letter · **S** = save sample · **Backspace** = undo
 **Delete** = delete all samples for the active letter · **Esc** = quit.
 There is also an *Auto-Record* button for saving samples continuously.
 
-### 2. Train a model — `models/train_model.py`
+### 2. Train a model — `train_model.py`
 Loads `data/asl_data.csv` and expands each sample from 42 to **123 geometric features**
 (distances between the thumb, fingertips, and knuckles). It then compares four
 classifiers — Random Forest, SVM, MLP Neural Network, and K-Nearest Neighbours —
@@ -63,8 +63,8 @@ On Linux/macOS, activate with `source .venv/bin/activate` instead.
 Run these from the project root, in order:
 
 ```powershell
-python data/data_collection.py
-python models/train_model.py
+python data_collection.py
+python train_model.py
 python run_main.py
 ```
 
@@ -72,18 +72,18 @@ python run_main.py
 
 | File | Purpose |
 | --- | --- |
-| `data/data_collection.py` | GUI webcam tool that records landmark samples into `data/asl_data.csv` |
-| `data/data_collection_cmd.py` | Command-line version of the collector |
+| `data_collection.py` | GUI webcam tool that records landmark samples into `data/asl_data.csv` |
+| `data_collection_cmd.py` | Command-line version of the collector |
+| `train_model.py` | GUI trainer that compares 4 classifiers and saves `models/asl_model.joblib` |
+| `compare_models.py` | Terminal-based version of the model comparison |
+| `train_randomforest.py` | Early Random Forest trainer producing `models/asl_model.pkl` |
+| `test_joblib.py` | Manual webcam tester for the joblib model |
+| `test_randomforest.py` | Manual webcam tester for the pickle model |
+| `run_main.py` | Final real-time translator app |
 | `data/asl_data.csv` | Collected dataset (1,706 samples) |
-| `models/train_model.py` | GUI trainer that compares 4 classifiers and saves `models/asl_model.joblib` |
-| `models/compare_models.py` | Terminal-based version of the model comparison |
-| `models/train_randomforest.py` | Early Random Forest trainer producing `models/asl_model.pkl` |
-| `models/test_joblib.py` | Manual webcam tester for the joblib model |
-| `models/test_randomforest.py` | Manual webcam tester for the pickle model |
 | `models/asl_model.joblib` | Winning trained classifier + its name, used by `run_main.py` |
 | `models/asl_model.pkl` | Earlier pickle-format Random Forest model |
 | `models/hand_landmarker.task` | MediaPipe hand landmark model asset |
-| `run_main.py` | Final real-time translator app |
 
 ## Older iterations
 
@@ -93,11 +93,11 @@ main scripts above.
 
 | Current file | Original filename | What it was |
 | --- | --- | --- |
-| `data/data_collection_cmd.py` | `datacollection_cmd.py` | First command-line data collector (press S to save) |
-| `models/train_randomforest.py` | `trainmodel(randomforest).py` | First ML prototype using pandas + pickle |
-| `models/test_randomforest.py` | `test_randomforest.py` | Manual webcam tester for the pickle model |
-| `models/compare_models.py` | `trainmodel_joblib.py` | Terminal-based 4-model comparison |
-| `models/test_joblib.py` | `test_joblib.py` | Manual webcam tester for the joblib model |
+| `data_collection_cmd.py` | `datacollection_cmd.py` | First command-line data collector (press S to save) |
+| `train_randomforest.py` | `trainmodel(randomforest).py` | First ML prototype using pandas + pickle |
+| `test_randomforest.py` | `test_randomforest.py` | Manual webcam tester for the pickle model |
+| `compare_models.py` | `trainmodel_joblib.py` | Terminal-based 4-model comparison |
+| `test_joblib.py` | `test_joblib.py` | Manual webcam tester for the joblib model |
 
 Also removed in later commits: `path_test.py` (originally `import os.py`, a scratch
 file used to work out file paths), `Model/` (early Teachable Machine experiment with

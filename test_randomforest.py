@@ -5,7 +5,7 @@ import os
 import math
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(base_dir, "asl_model.pkl"), "rb") as f:
+with open(os.path.join(base_dir, "models", "asl_model.pkl"), "rb") as f:
     model = pickle.load(f)
 
 cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)

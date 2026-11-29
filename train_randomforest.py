@@ -32,10 +32,9 @@ def upgrade_features(row_42):
 
     return extra
 
-base_dir = os.path.dirname(os.path.abspath(__file__))          # models/ folder
-data_dir = os.path.join(os.path.dirname(base_dir), "data")     # data/ folder
-csv_file = os.path.join(data_dir, "asl_data.csv")
-model_file = os.path.join(base_dir, "asl_model.pkl")
+base_dir = os.path.dirname(os.path.abspath(__file__))              # project root
+csv_file = os.path.join(base_dir, "data", "asl_data.csv")
+model_file = os.path.join(base_dir, "models", "asl_model.pkl")
 
 # Load dataset
 df = pd.read_csv(csv_file, header=None)
