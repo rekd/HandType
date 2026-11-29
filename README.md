@@ -24,8 +24,8 @@ Working now:
 Not done yet:
 
 - [ ] More samples in `data/asl_data.csv`, especially for weak signs
-- [ ] Better typing experience — fewer steps and more reliable output
-- [ ] Collect, train and run from a single app
+- [ ] Better typing experience; fewer steps and more reliable output
+- [ ] Collect and train from the main app
 - [ ] Camera index and file paths in a config file instead of hard-coded
 - [ ] Punctuation signs alongside letters
 - [ ] Visual legend of hand shapes for all signs, opened with a button in the app
@@ -36,17 +36,17 @@ Where the project came from, and where it goes next.
 
 ### Where it came from
 
-Phase 1 — only Random Forest, saved with pickle.
+#### Phase 1 — only Random Forest, saved with pickle.
 At first there was a single classifier: Random Forest, stored as `models/asl_model.pkl`
 using Python's `pickle`.
 - Trainer: `trainmodel(randomforest).py` → renamed `train_randomforest(usingpickle).py`
 - Tester: `test_randomforest.py` → renamed `test_randomforest(usingpickle).py`
 
-Phase 2 — switch to joblib.
+#### Phase 2 — switch to joblib.
 The model format was changed from pickle to joblib, which handles scikit-learn objects
 better. The model became `models/asl_model.joblib`.
 
-Phase 3 — compare several models and keep the best.
+#### Phase 3 — compare several models and keep the best.
 Instead of assuming Random Forest was the best choice, four classifiers — Random
 Forest, SVM, MLP Neural Network, and K-Nearest Neighbours — were run side by side,
 scored, and the winner was saved. This was experimentation/testing:
@@ -56,7 +56,7 @@ scored, and the winner was saved. This was experimentation/testing:
 These `test_*` and `train_multiple.py` files exist to try out and evaluate models.
 They are **not** the finished application.
 
-Phase 4 — every newest script moves from command line to a Tkinter GUI.
+#### Phase 4 — every newest script moves from command line to a Tkinter GUI.
 When the final versions were written, all of them were converted from command-line
 programs into Tkinter GUI applications:
 - `datacollection_cmd.py` → `data_collection.py` — GUI collector with a live camera
@@ -68,16 +68,16 @@ programs into Tkinter GUI applications:
 `run_main.py` is the **main program**: it loads the winning model from
 `models/asl_model.joblib`, smooths live predictions over 10 frames, and builds a sentence.
 
-Phase 5 — text as keyboard input.
+#### Phase 5 — text as keyboard input.
 After the GUI build of `run_main.py` was working, a new feature was added: **typing the
 compiled text as real keyboard input**. With `pyautogui`, pressing **T** starts a
 3-second countdown (so you can click the window you want to type into) and then types
 the compiled sentence character by character into any application.
 
 Removed entirely:
-`path_test.py` (originally `import os.py`, a scratch file used to work out file paths),
+`path_test.py` (a scratch file used to work out file paths),
 `Model/` (early Teachable Machine experiment with `keras_model.h5` and `labels.txt`),
-and `images/` (sample images from that experiment).
+and `images/` (sample images from an experiment where the program first initiated as an image classifier for american sign language using google teachable machine keras model but it was too laggy and inaccurate ).
 
 ### Where it's going
 
