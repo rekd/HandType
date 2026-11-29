@@ -7,9 +7,24 @@ builds up a sentence, and can type it into any other window on your computer.
 ## Folder structure
 
 ```
-data/     the dataset (asl_data.csv)
-models/   trained model files (asl_model.joblib, asl_model.pkl, hand_landmarker.task)
-root      all Python scripts, README.md, requirements.txt
+HandType/
+├── data/                              dataset
+│   └── asl_data.csv
+├── models/                            trained model files
+│   ├── asl_model.joblib
+│   ├── asl_model.pkl
+│   └── hand_landmarker.task
+├── run_main.py                        main program
+├── data_collection.py                 collect data (GUI)
+├── train_model.py                     train the model (GUI)
+├── compare_models.py                  experiment: model comparison
+├── train_randomforest_pickle.py       experiment: first trainer
+├── test_model_joblib.py               experiment: joblib tester
+├── test_randomforest_model_pickle.py  experiment: pickle tester
+├── data_collection_cmd.py             experiment: original command-line collector
+├── README.md
+├── requirements.txt
+└── .gitignore
 ```
 
 ## How it works (3 steps)
@@ -68,22 +83,42 @@ python train_model.py
 python run_main.py
 ```
 
-## Current project files
+## Project files by role
 
+### Main program
+| File | Purpose |
+| --- | --- |
+| `run_main.py` | Final real-time translator app — the program you actually run |
+
+### Data collection
 | File | Purpose |
 | --- | --- |
 | `data_collection.py` | GUI webcam tool that records landmark samples into `data/asl_data.csv` |
 | `data_collection_cmd.py` | Original command-line collector — the version `data_collection.py` grew from |
+| `data/asl_data.csv` | Collected dataset (1,706 samples) |
+
+### Model training
+| File | Purpose |
+| --- | --- |
 | `train_model.py` | GUI trainer that compares 4 classifiers and saves `models/asl_model.joblib` |
 | `compare_models.py` | Intermediate terminal-based 4-model comparison, between the pickle trainer and the GUI trainer |
 | `train_randomforest_pickle.py` | Original trainer that `train_model.py` grew from, producing `models/asl_model.pkl` |
-| `test_model_joblib.py` | Intermediate webcam tester — one of the steps that led to `run_main.py` |
-| `test_randomforest_model_pickle.py` | Earliest webcam tester, for the original pickle model |
-| `run_main.py` | Final real-time translator app |
-| `data/asl_data.csv` | Collected dataset (1,706 samples) |
 | `models/asl_model.joblib` | Winning trained classifier + its name, used by `run_main.py` |
 | `models/asl_model.pkl` | Earlier pickle-format Random Forest model |
+
+### Testing / experiments
+| File | Purpose |
+| --- | --- |
+| `test_model_joblib.py` | Intermediate webcam tester — one of the steps that led to `run_main.py` |
+| `test_randomforest_model_pickle.py` | Earliest webcam tester, for the original pickle model |
+
+### Assets & setup
+| File | Purpose |
+| --- | --- |
 | `models/hand_landmarker.task` | MediaPipe hand landmark model asset |
+| `README.md` | This documentation |
+| `requirements.txt` | Python package list for setup |
+| `.gitignore` | Keeps `.venv/`, caches, and unused files out of Git |
 
 ## How the project evolved
 
