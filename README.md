@@ -84,10 +84,10 @@ scripts listed above.
 | `test_randomforest.py` | `test_randomforest.py` | Manual webcam tester for the pickle model |
 | `compare_models.py` | `trainmodel_joblib.py` | Terminal-based 4-model comparison |
 | `test_joblib.py` | `test_joblib.py` | Manual webcam tester for the joblib model |
-| `path_test.py` | `import os.py` | Small scratch file used to work out file paths |
 
-Also removed in later commits: `Model/` (early Teachable Machine experiment with
-`keras_model.h5` and `labels.txt`) and `images/` (sample images from that experiment).
+Also removed in later commits: `path_test.py` (originally `import os.py`, a scratch
+file used to work out file paths), `Model/` (early Teachable Machine experiment with
+`keras_model.h5` and `labels.txt`), and `images/` (sample images from that experiment).
 
 > Note: the older test scripts build **115** features, while the final trainer and
 > `run_main.py` both build **123**. They are not compatible with each other — use only
