@@ -1,0 +1,15 @@
+# Python packages required by the Sign Recognition System.
+# Install with: pip install -r requirements.txt
+# Note: tkinter is part of the standard Python install on Windows.
+# On Linux you may also need: sudo apt install python3-tk
+
+mediapipe
+opencv-python
+cvzone
+numpy
+pandas
+scikit-learn
+joblib
+Pillow
+pyautogui
+matplotlib
