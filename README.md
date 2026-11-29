@@ -16,10 +16,10 @@ HandType/
 │   └── hand_landmarker.task
 ├── legacy/                            old experiments, kept for reference
 │   ├── data_collection_cmd.py
-│   ├── compare_models.py
-│   ├── train_randomforest_pickle.py
+│   ├── train_multiple.py
+│   ├── train_randomforest(usingpickle).py
 │   ├── test_model_joblib.py
-│   └── test_randomforest_model_pickle.py
+│   └── test_randomforest(usingpickle).py
 ├── run_main.py                        main program
 ├── data_collection.py                 collect data (GUI)
 ├── train_model.py                     train the model (GUI)
@@ -105,8 +105,8 @@ python run_main.py
 | File | Purpose |
 | --- | --- |
 | `train_model.py` | GUI trainer that compares 4 classifiers and saves `models/asl_model.joblib` |
-| `legacy/compare_models.py` | Intermediate terminal-based 4-model comparison, between the pickle trainer and the GUI trainer |
-| `legacy/train_randomforest_pickle.py` | Original trainer that `train_model.py` grew from, producing `models/asl_model.pkl` |
+| `legacy/train_multiple.py` | Intermediate terminal-based 4-model comparison, between the pickle trainer and the GUI trainer |
+| `legacy/train_randomforest(usingpickle).py` | Original trainer that `train_model.py` grew from, producing `models/asl_model.pkl` |
 | `models/asl_model.joblib` | Winning trained classifier + its name, used by `run_main.py` |
 | `models/asl_model.pkl` | Earlier pickle-format Random Forest model |
 
@@ -114,7 +114,7 @@ python run_main.py
 | File | Purpose |
 | --- | --- |
 | `legacy/test_model_joblib.py` | Intermediate webcam tester — one of the steps that led to `run_main.py` |
-| `legacy/test_randomforest_model_pickle.py` | Earliest webcam tester, for the original pickle model |
+| `legacy/test_randomforest(usingpickle).py` | Earliest webcam tester, for the original pickle model |
 
 ### Assets & setup
 | File | Purpose |
@@ -133,8 +133,8 @@ Git history. Use only the three main scripts for real work.
 ### Phase 1 — only Random Forest, saved with pickle
 At first there was a single classifier: Random Forest, stored as `models/asl_model.pkl`
 using Python's `pickle`.
-- Trainer: `trainmodel(randomforest).py` → renamed `train_randomforest_pickle.py`
-- Tester: `test_randomforest.py` → renamed `test_randomforest_model_pickle.py`
+- Trainer: `trainmodel(randomforest).py` → renamed `train_randomforest(usingpickle).py`
+- Tester: `test_randomforest.py` → renamed `test_randomforest(usingpickle).py`
 
 ### Phase 2 — switch to joblib
 The model format was changed from pickle to joblib, which handles scikit-learn objects
@@ -144,10 +144,10 @@ better. The model became `models/asl_model.joblib`.
 Instead of assuming Random Forest was the best choice, four classifiers — Random
 Forest, SVM, MLP Neural Network, and K-Nearest Neighbours — were run side by side,
 scored, and the winner was saved. This was experimentation/testing:
-- Terminal comparison: `trainmodel_joblib.py` → renamed `compare_models.py`
+- Terminal comparison: `trainmodel_joblib.py` → renamed `train_multiple.py`
 - Tester with confidence threshold: `test_joblib.py` → renamed `test_model_joblib.py`
 
-These `test_*` and `compare_models.py` files exist to try out and evaluate models.
+These `test_*` and `train_multiple.py` files exist to try out and evaluate models.
 They are **not** the finished application.
 
 ### Phase 4 — every newest script moves from command line to a Tkinter GUI
