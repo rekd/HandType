@@ -1,215 +1,199 @@
 # HandType — Sign Recognition System
 
-A real-time **American Sign Language (ASL) sign recognition** app built with a webcam,
-MediaPipe hand landmarks, and scikit-learn classifiers. It detects the sign you make,
-builds up a sentence, and can type it into any other window on your computer.
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Hand_Landmarks-00e5ff)
+![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-ML_Classifiers-f0ad4e)
+![GUI](https://img.shields.io/badge/GUI-Tkinter-5cb85c)
 
-## Feature checklist
+A real-time American Sign Language (ASL) recognition app built with a webcam, MediaPipe hand landmarks, and scikit-learn classifiers. It detects the sign you make, compiles signs into words and sentences, and can type the result directly into any window on your computer.
 
-Working now:
+---
 
-- [x] Webcam hand tracking with MediaPipe through cvzone
+## Feature Checklist
+
+### Working Now
+- [x] Webcam hand tracking with MediaPipe through `cvzone`
 - [x] Tkinter GUI for collecting samples from the camera
-- [x] Save, undo and delete samples, plus auto-record and keyboard shortcuts
-- [x] 42 wrist-relative landmark values per sample
-- [x] 123 engineered features from those landmarks
-- [x] Compare Random Forest, SVM, MLP and KNN, save the winner with joblib
-- [x] GUI trainer with jitter-noise testing and confidence-based winner
+- [x] Save, undo, and delete samples, plus auto-record and keyboard shortcuts
+- [x] 42 wrist-relative normalized landmark values per sample
+- [x] 123 engineered geometric features derived from those landmarks
+- [x] Side-by-side comparison of Random Forest, SVM, MLP, and KNN, saving the winner with `joblib`
+- [x] GUI trainer with jitter-noise testing and confidence-based tie-breaking
 - [x] Live prediction with 10-frame smoothing and confidence display
-- [x] Build a sentence from signs, with space, backspace and clear
-- [x] Type the compiled text into another window using pyautogui
-- [x] `data/` and `models/` folders, created automatically if missing
-- [x] Old scripts kept in `legacy/`
+- [x] Sentence builder with add sign, space, backspace, and clear controls
+- [x] OS-level virtual keyboard output into any active window using `pyautogui`
+- [x] `data/` and `models/` directories created automatically if missing
+- [x] Earlier scripts preserved in `legacy/` for traceability
 
-Not done yet:
+### Planned / Not Done Yet
+- [ ] Collect more samples in `data/asl_data.csv`, especially for weaker or lookalike signs
+- [ ] Smoother typing experience with fewer steps and faster output
+- [ ] Collect data and train models directly from the main app
+- [ ] Move camera index and file paths into a config file instead of hard-coding them
+- [ ] Support punctuation signs alongside letters and words
+- [ ] Add an in-app visual reference legend showing hand shapes for all supported signs
 
-- [ ] More samples in `data/asl_data.csv`, especially for weak signs
-- [ ] Better typing experience; fewer steps and more reliable output
-- [ ] Collect and train from the main app
-- [ ] Camera index and file paths in a config file instead of hard-coded
-- [ ] Punctuation signs alongside letters
-- [ ] Visual legend of hand shapes for all signs, opened with a button in the app
+---
 
-## Roadmap
+## Directory Map
 
-Where the project came from, and where it goes next.
-
-### Where it came from
-
-#### Phase 1 — only Random Forest, saved with pickle.
-At first there was a single classifier: Random Forest, stored as `models/asl_model.pkl`
-using Python's `pickle`.
-- Trainer: `trainmodel(randomforest).py` → renamed `train_randomforest(usingpickle).py`
-- Tester: `test_randomforest.py` → renamed `test_randomforest(usingpickle).py`
-
-#### Phase 2 — switch to joblib.
-The model format was changed from pickle to joblib, which handles scikit-learn objects
-better. The model became `models/asl_model.joblib`.
-
-#### Phase 3 — compare several models and keep the best.
-Instead of assuming Random Forest was the best choice, four classifiers — Random
-Forest, SVM, MLP Neural Network, and K-Nearest Neighbours — were run side by side,
-scored, and the winner was saved. This was experimentation/testing:
-- Terminal comparison: `trainmodel_joblib.py` → renamed `train_multiple.py`
-- Tester with confidence threshold: `test_joblib.py` → renamed `test_model_joblib.py`
-
-These `test_*` and `train_multiple.py` files exist to try out and evaluate models.
-They are **not** the finished application.
-
-#### Phase 4 — every newest script moves from command line to a Tkinter GUI.
-When the final versions were written, all of them were converted from command-line
-programs into Tkinter GUI applications:
-- `datacollection_cmd.py` → `data_collection.py` — GUI collector with a live camera
-  feed, auto-record, undo/delete, and keyboard shortcuts
-- `trainmodel_joblib(bestmodel).py` → `train_model.py` — GUI trainer that shows model
-  results in a text box, with jitter-noise testing and confidence-based winner selection
-- `test_model_joblib.py` → `run_main.py` — the GUI real-time translator
-
-`run_main.py` is the **main program**: it loads the winning model from
-`models/asl_model.joblib`, smooths live predictions over 10 frames, and builds a sentence.
-
-#### Phase 5 — text as keyboard input.
-After the GUI build of `run_main.py` was working, a new feature was added: **typing the
-compiled text as real keyboard input**. With `pyautogui`, pressing **T** starts a
-3-second countdown (so you can click the window you want to type into) and then types
-the compiled sentence character by character into any application.
-
-Removed entirely:
-`path_test.py` (a scratch file used to work out file paths),
-`Model/` (early Teachable Machine experiment with `keras_model.h5` and `labels.txt`),
-and `images/` (sample images from an experiment where the program first initiated as an image classifier for american sign language using google teachable machine keras model but it was too laggy and inaccurate ).
-
-### Where it's going
-
-1. Collect more samples and add punctuation signs.
-2. Move the camera index and file paths into a config file.
-3. Make typing to keyboard quicker and less awkward.
-4. Add a visual legend of every sign, opened with a button in the app.
-5. Fold collecting, training and running into one app.
-
-## Directory map
-
-```
+```text
 HandType/
 │
 ├── data/
-│   └── asl_data.csv                samples written by data_collection.py
+│   └── asl_data.csv                          # samples written by data_collection.py
 │
 ├── models/
-│   ├── asl_model.joblib            the model run_main.py loads
-│   ├── asl_model.pkl               old pickle model, kept for reference
-│   └── hand_landmarker.task        MediaPipe hand model
+│   ├── asl_model.joblib                      # active model loaded by run_main.py
+│   ├── asl_model.pkl                         # old pickle model, kept for reference
+│   └── hand_landmarker.task                  # MediaPipe hand landmark model asset
 │
-├── legacy/                         old versions, kept so the changes are traceable
-│   ├── data_collection_cmd.py      collector before the GUI
-│   ├── train_randomforest(usingpickle).py   first trainer
-│   ├── train_multiple.py           four-model comparison in the terminal
-│   ├── test_model_joblib.py        webcam test for the joblib model
-│   └── test_randomforest(usingpickle).py    webcam test for the pickle model
+├── legacy/                                   # older versions kept so project evolution is traceable
+│   ├── data_collection_cmd.py                # CLI collector before the Tkinter GUI
+│   ├── train_randomforest(usingpickle).py    # first trainer (Random Forest + pickle)
+│   ├── train_multiple.py                     # 4-model comparison in the terminal
+│   ├── test_model_joblib.py                  # webcam tester for the joblib model
+│   └── test_randomforest(usingpickle).py     # webcam tester for the pickle model
 │
-├── data_collection.py              collect samples
-├── train_model.py                  train the model
-├── run_main.py                     the app
+├── data_collection.py                        # Step 1: collect landmark samples
+├── train_model.py                            # Step 2: train & compare classifiers
+├── run_main.py                               # Step 3: run the real-time translator app
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-Anything in `legacy/` is old. The three `.py` files at the top level are the ones to use.
+> **Important:** Everything inside `legacy/` is archival. Only use the three top-level scripts: `data_collection.py`, `train_model.py`, and `run_main.py`.  
+> The older pickle-era scripts generate **115 features**, whereas the current joblib-era scripts (`train_model.py` and `run_main.py`) generate **123 features**—they are not compatible with each other.
 
-The pickle-era scripts build **115** features, while the joblib-era scripts
-(`train_model.py` and `run_main.py`) build **123**. They are not compatible with each
-other — use only `data_collection.py`, `train_model.py`, and `run_main.py`.
+---
 
-## How it works (3 steps)
+## How It Works (3 Steps)
 
-### 1. Collect data — `data_collection.py`
-Opens a Tkinter GUI with the live webcam feed. Type a letter, then press **S** (or click
-*Save Sample*) to store one sample. Each sample is the 21 MediaPipe hand landmarks
-normalized relative to the wrist into **42 numbers**, saved as a row in
-`data/asl_data.csv`.
+### 1. Collect Data — `data_collection.py`
+Opens a maximized Tkinter GUI with a live webcam feed. Enter a letter or word label, then press <kbd>S</kbd> (or click **Save Sample**) to record a sample. Each sample converts the 21 MediaPipe hand landmarks into 42 wrist-relative, scale-invariant coordinates and appends them as a row in `data/asl_data.csv`. You can also toggle **Auto-Record** to capture samples continuously.
 
-Shortcuts: **Enter** = set letter · **S** = save sample · **Backspace** = undo last ·
-**Delete** = delete all samples for the active letter · **Esc** = quit.
-There is also an *Auto-Record* button for saving samples continuously.
+* **Shortcuts:** <kbd>Enter</kbd> = set active letter · <kbd>S</kbd> = save sample · <kbd>Backspace</kbd> = undo last sample · <kbd>Delete</kbd> = delete all samples for active letter · <kbd>Esc</kbd> = quit
 
-### 2. Train a model — `train_model.py`
-Loads `data/asl_data.csv` and expands each sample from 42 to **123 geometric features**
-(distances between the thumb, fingertips, and knuckles). It then compares four
-classifiers — Random Forest, SVM, MLP Neural Network, and K-Nearest Neighbours —
-adds a small amount of random "hand shake" noise to the test set, and saves the
-winning model plus its name into `models/asl_model.joblib`. Results appear in the GUI window.
+### 2. Train a Model — `train_model.py`
+Loads `data/asl_data.csv` and expands each sample from **42** to **123 geometric features** (pairwise distances between the thumb tip, adjacent fingertips, and finger base knuckles). It trains and compares four classifiers—**Random Forest**, **SVM**, **MLP Neural Network**, and **K-Nearest Neighbours**—evaluates them against synthetic "hand-shake" Gaussian jitter noise on the test split, breaks ties using prediction confidence, displays the full per-sign report in the GUI, and saves the winning classifier to `models/asl_model.joblib`.
 
-### 3. Run the translator — `run_main.py`
-Loads `models/asl_model.joblib`, predicts your sign live from the webcam, smooths the
-prediction over the last 10 frames to stop flickering, and shows a confidence
-percentage. Use the buttons to build a sentence, then press **T** to type it into
-whatever window you click on after a 3-second countdown.
+* **Shortcuts:** <kbd>Enter</kbd> = train models · <kbd>Esc</kbd> = quit
 
-Shortcuts: **Enter / S** = add detected sign · **Space** = add space ·
-**Backspace** = delete last character · **Delete** = clear all ·
-**T** = type to keyboard · **Esc** = quit.
+### 3. Run the Translator — `run_main.py`
+Loads `models/asl_model.joblib`, predicts your sign live from the webcam, smooths predictions over a 10-frame rolling window to prevent flickering, and displays live confidence percentages. Build words and sentences inside the app, then press <kbd>T</kbd> to trigger a 3-second focus countdown and type the compiled text into any open application on your computer.
+
+* **Shortcuts:** <kbd>Enter</kbd> / <kbd>S</kbd> = add detected sign · <kbd>Space</kbd> = add space · <kbd>Backspace</kbd> = delete last character · <kbd>Delete</kbd> = clear all · <kbd>T</kbd> = type to keyboard · <kbd>Esc</kbd> = quit
+
+---
 
 ## Requirements
 
-- **Python 3.12** recommended (the project was developed with Python 3.12.0)
-- A webcam
-- Windows or Linux — Windows uses `CAP_DSHOW` for a faster, more reliable camera
-- On Linux, Tkinter may need installing separately: `sudo apt install python3-tk`
+* **Python 3.12** recommended *(developed and tested on Python 3.12.0)*
+* **Webcam**
+* **Windows or Linux**
+  * Windows automatically uses `cv2.CAP_DSHOW` for faster, more reliable camera startup.
+  * On Linux, Tkinter may need to be installed separately:
+    ```bash
+    sudo apt install python3-tk
+    ```
 
-## Setup
+---
 
+## Setup & Usage
+
+### 1. Create a virtual environment and install dependencies
+
+**Windows (PowerShell):**
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-On Linux/macOS, activate with `source .venv/bin/activate` instead.
+**Linux / macOS:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-## Usage
+### 2. Run the pipeline from the project root
 
-Run these from the project root, in order:
-
-```powershell
+```bash
 python data_collection.py
 python train_model.py
 python run_main.py
 ```
 
-## Project files by role
+---
 
-### Main program
-| File | Purpose |
-| --- | --- |
-| `run_main.py` | Final real-time translator app — the program you actually run |
+## Roadmap & Project Evolution
 
-### Data collection
-| File | Purpose |
-| --- | --- |
-| `data_collection.py` | GUI webcam tool that records landmark samples into `data/asl_data.csv` |
-| `legacy/data_collection_cmd.py` | Original command-line collector — the version `data_collection.py` grew from |
-| `data/asl_data.csv` | Collected dataset (1,706 samples) |
+### Where It Came From
 
-### Model training
-| File | Purpose |
-| --- | --- |
-| `train_model.py` | GUI trainer that compares 4 classifiers and saves `models/asl_model.joblib` |
-| `legacy/train_multiple.py` | Intermediate terminal-based 4-model comparison, between the pickle trainer and the GUI trainer |
-| `legacy/train_randomforest(usingpickle).py` | Original trainer that `train_model.py` grew from, producing `models/asl_model.pkl` |
-| `models/asl_model.joblib` | Winning trained classifier + its name, used by `run_main.py` |
-| `models/asl_model.pkl` | Earlier pickle-format Random Forest model |
+* **Pre-Phase 1 (Removed) — Image Classification Experiment:**  
+  The project originally started as an image-based ASL classifier using cropped hand photos and a Google Teachable Machine Keras model (`Model/keras_model.h5`, `Model/labels.txt`, and `images/`). Processing full image pixels proved too laggy and sensitive to background/lighting changes, so the image approach—along with a scratch `path_test.py` file—was removed entirely in favor of 21-point geometric hand landmarks.
+* **Phase 1 — Random Forest + `pickle`:**  
+  Built a single Random Forest classifier saved as `models/asl_model.pkl` using Python's `pickle`.
+  * Trainer: `trainmodel(randomforest).py` → renamed to `legacy/train_randomforest(usingpickle).py`
+  * Tester: `test_randomforest.py` → renamed to `legacy/test_randomforest(usingpickle).py`
+* **Phase 2 — Switch to `joblib`:**  
+  Switched model serialization from `pickle` to `joblib` (`models/asl_model.joblib`), which handles scikit-learn estimators and NumPy arrays much more reliably.
+* **Phase 3 — Multi-Model Comparison:**  
+  Instead of assuming Random Forest was optimal, four classifiers (Random Forest, SVM, MLP Neural Network, and KNN) were benchmarked side by side in the terminal and the top performer was saved:
+  * Terminal comparison: `trainmodel_joblib.py` → renamed to `legacy/train_multiple.py`
+  * Confidence-threshold tester: `test_joblib.py` → renamed to `legacy/test_model_joblib.py`
+* **Phase 4 — Full Transition from CLI to Tkinter GUIs:**  
+  Converted all core tools from command-line scripts into matching dark-themed Tkinter GUI applications:
+  * `legacy/data_collection_cmd.py` → `data_collection.py` *(live camera collector with auto-record, undo/delete, and shortcuts)*
+  * `trainmodel_joblib(bestmodel).py` → `train_model.py` *(GUI model comparison dashboard with jitter-noise testing and confidence tie-breaking)*
+  * `legacy/test_model_joblib.py` → `run_main.py` *(real-time translator with 10-frame smoothing and sentence building)*
+* **Phase 5 — Virtual Keyboard Output:**  
+  Added OS-level typing to `run_main.py` via `pyautogui`. Pressing <kbd>T</kbd> starts a 3-second countdown (giving you time to focus Notepad, a browser, or a chat app) and types the compiled sentence character by character.
 
-### Testing / experiments
-| File | Purpose |
-| --- | --- |
-| `legacy/test_model_joblib.py` | Intermediate webcam tester — one of the steps that led to `run_main.py` |
-| `legacy/test_randomforest(usingpickle).py` | Earliest webcam tester, for the original pickle model |
+### Where It's Going Next
+1. Expand `data/asl_data.csv` with more samples and add punctuation gestures.
+2. Move camera index and file paths into a central configuration file.
+3. Streamline keyboard output so typing into external apps feels faster and more seamless.
+4. Add an in-app visual sign legend popup showing all supported hand shapes.
+5. Unify data collection, model training, and live translation into a single all-in-one interface.
 
-### Assets & setup
+---
+
+## Project Files by Role
+
+### Main Program
 | File | Purpose |
-| --- | --- |
+| :--- | :--- |
+| `run_main.py` | Final real-time translator GUI app — the main program you run |
+
+### Data Collection
+| File | Purpose |
+| :--- | :--- |
+| `data_collection.py` | GUI webcam tool that records normalized landmark samples into `data/asl_data.csv` |
+| `data/asl_data.csv` | Collected landmark dataset (currently 1,706 samples) |
+| `legacy/data_collection_cmd.py` | Original command-line collector that `data_collection.py` evolved from |
+
+### Model Training
+| File | Purpose |
+| :--- | :--- |
+| `train_model.py` | GUI trainer that compares 4 classifiers and saves the winner to `models/asl_model.joblib` |
+| `models/asl_model.joblib` | Winning trained classifier and its name, loaded by `run_main.py` |
+| `models/asl_model.pkl` | Earlier pickle-format Random Forest model kept for reference |
+| `legacy/train_multiple.py` | Intermediate terminal-based 4-model comparison script |
+| `legacy/train_randomforest(usingpickle).py` | Original Random Forest trainer producing `models/asl_model.pkl` |
+
+### Testing & Experiments
+| File | Purpose |
+| :--- | :--- |
+| `legacy/test_model_joblib.py` | Intermediate webcam tester that led to `run_main.py` |
+| `legacy/test_randomforest(usingpickle).py` | Earliest webcam tester built for the original pickle model |
+
+### Assets & Setup
+| File | Purpose |
+| :--- | :--- |
 | `models/hand_landmarker.task` | MediaPipe hand landmark model asset |
-| `README.md` | This documentation |
-| `requirements.txt` | Python package list for setup |
-| `.gitignore` | Keeps `.venv/`, caches, and unused files out of Git |
+| `requirements.txt` | Python package list for environment setup |
+| `.gitignore` | Excludes `.venv/`, `__pycache__/`, and temporary files from Git |
+| `README.md` | Project documentation |
