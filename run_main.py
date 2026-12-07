@@ -11,21 +11,38 @@ from collections import deque, Counter                  #deque stores last 10 fr
 import tkinter as tk                                    #gui lib
 from tkinter import messagebox                          #imports popup dialog boxes for warnings/errors
 from PIL import Image, ImageTk                          #imports Pillow library to convert OpenCV images into Tkinter-compatible images
+from word_data import pull_words
+
 
 
 #path to the saved trained model file
-base_dir = os.path.dirname(os.path.abspath(__file__))              # project root
-model_file = os.path.join(base_dir, "models", "asl_model.joblib")   # models/ folder
+base_dir = os.path.dirname(os.path.abspath(__file__))              #project root
+model_file = os.path.join(base_dir, "models", "asl_model.joblib")   #models/ folder
+words_file = os.path.join(base_dir,"data", "words.txt")             #data/words.txt
 
 if not os.path.exists(model_file):
     print("Error: 'asl_model.joblib' not found! Run train_model.py first.")
     exit()
+
+def load_common_words():
+    if not os.path.exists(words_file):                 #pull words from internet if not there
+            success = pull_words()
+            if not success:                             #if cant pull then gives standard words
+                return ["HELLO", "HELP", "HOW", "THANK", "YOU", "PLEASE", "YES", "NO", "OKAY"]
+    with open(words_file, "r", encoding="utf-8") as f:
+        return [line.strip().upper() for line in f if line.strip()]
+
+COMMON_WORDS = load_common_words()
+current_suggestions = []   #will hold the top 3 matching words
+
 
 
 #load the winning classifier and its name from asl_model.joblib
 model_data = joblib.load(model_file)
 model = model_data["model"]                             #the trained classifier object
 model_name = model_data.get("name", "Classifier")       #the name of the winning classifier
+
+
 
 
 #camera setup for Windows vs Linux
@@ -43,6 +60,55 @@ current_confidence = 0.0                                #stores the confidence p
 typed_text = ""                                         #stores the compiled word/sentence built by the user
 typing_countdown = False                                #flag to keep the 3-second countdown message visible on the status bar
 
+def update_suggestions():
+    global current_suggestions
+
+    if typed_text and not typed_text.endswith(" "):
+        current_word = typed_text.split()[-1].upper()
+    else: current_word = ""
+
+    current_suggestions = []
+    if current_word:
+        for w in COMMON_WORDS:
+            if w.startswith(current_word) and w != current_word:
+                current_suggestions.append(w)
+            if len(current_suggestions) == 3:
+                break
+
+
+    buttons = [sugg_btn1, sugg_btn2, sugg_btn3]
+    for i in range(3):
+        if i < len(current_suggestions):
+            buttons[i].config(
+                text=f"[{i+1}]  {current_suggestions[i]}",
+                state=tk.NORMAL,
+                bg="#2e3440",
+                fg="#00e5ff"
+            )
+        else:
+            # no word for this slot, disable the button
+            buttons[i].config(
+                text=f"[{i+1}]  ---",
+                state=tk.DISABLED,
+                bg="#1a1b26",
+                fg="#555577"
+            )
+
+def apply_suggestions(index):
+    global typed_text
+    if index < len(current_suggestions):
+        chosen_word = current_suggestions[index]
+
+        words = typed_text.split()
+
+        if words:
+            words[-1] = chosen_word
+            typed_text = " ".join(words) + " "
+        else:
+            typed_text = chosen_word + " "
+
+        sentence_label.config(text=f"Compiled Text  ➔  {typed_text}")
+        update_suggestions()
 
 #normalizes the 21 landmark coordinates of the hand skeleton points to be relative to the wrist (point 0 as reference) and scales them between -1 and 1
 def normalize_landmarks(points):
@@ -102,6 +168,7 @@ def add_current_sign():
             typed_text += current_sign                                  #if it's a single letter ('A', 'B'), attach it directly to build a word
 
         sentence_label.config(text=f"Compiled Text  ➔  {typed_text}")
+    update_suggestions()
 
 
 #function to add a space between words
@@ -109,6 +176,7 @@ def add_space():
     global typed_text
     typed_text += " "                                                   #appends a single space to typed_text
     sentence_label.config(text=f"Compiled Text  ➔  {typed_text}")
+    update_suggestions()
 
 
 #function to delete the last character (Backspace)
@@ -119,6 +187,7 @@ def backspace_text():
         sentence_label.config(text=f"Compiled Text  ➔  {typed_text}")
     else:
         sentence_label.config(text="Compiled Text  ➔  [Empty]")
+    update_suggestions()
 
 
 def shrink_tab():
@@ -139,6 +208,7 @@ def shrink_tab():
     status_label.pack_forget()
     status_label.pack(fill=tk.BOTH, expand=True)
     status_label.config(font=("Arial", 20, "bold"))
+    suggestion_frame.pack_forget()   #hides word suggestions
 
 
 def restore_window():
@@ -159,6 +229,8 @@ def restore_window():
     control_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(15, 0))
     video_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
+    suggestion_frame.pack(side=tk.BOTTOM, fill=tk.X)   #brings suggestion bar back
+
     root.geometry("1280x720")
 
     #re-maximize window
@@ -172,6 +244,7 @@ def clear_text():
     global typed_text
     typed_text = ""                                                     #resets string to completely empty
     sentence_label.config(text="Compiled Text  ➔  [Empty]")
+    update_suggestions()
 
 
 #function that waits 5 seconds (so you can click Notepad/Chrome) and then types the compiled word onto the keyboard
@@ -282,6 +355,21 @@ type_btn.pack(pady=8, ipady=6)
 quit_btn = tk.Button(control_frame, text="Quit [Esc]", font=("Arial", 14, "bold"), bg="#44445c", fg="white", width=22, command=root.destroy)
 quit_btn.pack(side=tk.BOTTOM, pady=10, ipady=6)
 
+#horizontal bar for 3 word suggestion buttons
+suggestion_frame = tk.Frame(root, bg="#181825", pady=6)
+suggestion_frame.pack(side=tk.BOTTOM, fill=tk.X)
+
+sugg_btn1 = tk.Button(suggestion_frame, text="[1]  None", font=("Arial", 12, "bold"), bg="#1a1b26", fg="#555577", state=tk.DISABLED, width=18, command=lambda: apply_suggestions(0))
+sugg_btn1.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
+
+sugg_btn2 = tk.Button(suggestion_frame, text="[2]  None", font=("Arial", 12, "bold"), bg="#1a1b26", fg="#555577", state=tk.DISABLED, width=18, command=lambda: apply_suggestions(1))
+sugg_btn2.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
+
+sugg_btn3 = tk.Button(suggestion_frame, text="[3]  None", font=("Arial", 12, "bold"), bg="#1a1b26", fg="#555577", state=tk.DISABLED, width=18, command=lambda: apply_suggestions(2))
+sugg_btn3.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
+
+
+
 
 #handles keyboard shortcuts inside the tkinter window
 def on_key_press(event):
@@ -297,6 +385,13 @@ def on_key_press(event):
         type_to_keyboard()
     elif event.keysym == "Escape":                                      #Escape closes the window
         root.destroy()
+
+    elif event.keysym in ("1", "KP_1"):
+        apply_suggestions(0)
+    elif event.keysym in ("2", "KP_2"):
+        apply_suggestions(1)
+    elif event.keysym in ("3", "KP_3"):
+        apply_suggestions(2)
 
 
 root.bind("<KeyPress>", on_key_press)
