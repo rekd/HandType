@@ -23,6 +23,11 @@ os.makedirs(models_dir, exist_ok=True)                             # create it i
 csv_file = os.path.join(data_dir, "asl_data.csv")
 model_file = os.path.join(models_dir, "asl_model.joblib")
 
+#function to mirror features for opposite hand (left to right & right to left)
+def mirror_features(row_42):
+    return [-val if i % 2 == 0 else val for i,val in enumerate(row_42)] #flips every x-coordinate (even index) to its negative; keeps y-coordinates (odd index) the same
+
+
 #function to increase the features of each sample by using more parameters that help model better distinguish our data f
 def upgrade_features(row_42):
     
@@ -55,6 +60,24 @@ def upgrade_features(row_42):
       extra_features.extend([x_distance,y_distance,euclidean_distance])
 
     return extra_features     #now we have 123 features
+
+def mirror_and_upgrade(X_raw,y_raw):
+    X_upgraded=[]
+    y_upgraded=[]
+
+    for raw_42,label in zip(X_raw,y_raw):
+
+        X_upgraded.append(upgrade_features(raw_42))
+        y_upgraded.append(label)        #original hand upgraded features
+
+        mirrored_42 = mirror_features(raw_42)
+        X_upgraded.append(upgrade_features(mirrored_42))        #flipped hand upgraded features
+        y_upgraded.append(label)
+
+    return np.array(X_upgraded),np.array(y_upgraded)
+
+
+
 
 # if not os.path.exists(csv_file):
 #     print("Error: 'asl_data.csv' not found! Collect Data first.")
@@ -166,7 +189,7 @@ def run_training():
             if len(row) == 43:        #1 symbol and 42 measurements
                 y.append(row[0])       #add symbol to y
                 raw_measurements = [float(value) for value in row[1:]]       #converting string to float must and [1:] slices first index 0 so no symbols
-                X.append(upgrade_features(raw_measurements))       #adding all measurements and upgraded features to X
+                X.append(raw_measurements)       #adding all measurements to X
 
     #converts python lists into fast 2D NumPy arrays (matrices) required by scikit-learn for matrix math and .shape
     X = np.array(X)
@@ -180,12 +203,24 @@ def run_training():
         status_label.config(text="Training Cancelled: Need at least 2 letters", fg="#ff5555")
         return
 
-    log_message(f"Total samples loaded: {len(y)}\nClasses found ({len(set(y))}): {sorted(list(set(y.tolist())))}\n")
-    log_message(f"Features per sample: {X.shape[1]}\n")
+    log_message(f"Total raw samples loaded: {len(y)}\nClasses found ({len(set(y))}): {sorted(list(set(y.tolist())))}\n")
 
     #train test split on data: 20% test and 80% train, random state randomizes sample
     #stratify=y ensures every letter in y is split 80/20 evenly so no letter is underrepresented in training or testing
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=1, stratify=y)
+    X_train_raw, X_test_raw, y_train_raw, y_test_raw = train_test_split(X, y, test_size=0.2, random_state=1, stratify=y)
+
+    # 2. mirror and upgrade training set (doubles training samples: 80% x 2 = 160% data)
+    X_train, y_train = mirror_and_upgrade(X_train_raw, y_train_raw)
+
+    # 3. mirror and upgrade testing set so models are tested on both left and right hands
+    X_test, y_test = mirror_and_upgrade(X_test_raw, y_test_raw)
+
+
+    log_message(f"After Left/Right Hand Mirroring:")
+    log_message(f"• Training samples: {len(y_train)} (80% original + 80% mirrored opposite hand)")
+    log_message(f"• Testing samples:  {len(y_test)} (20% original + 20% mirrored opposite hand)")
+    log_message(f"• Features per sample: {X_train.shape[1]}\n")
+
 
     #ADDING NOISE TO TEST VALUES TO BETTER ACCOUNT FOR JITTER
     rng = np.random.RandomState(1)                              #creates a locked random number generator using seed 1

@@ -90,7 +90,7 @@ def upgrade_features(row_42):
     return extra_features                                               #now we have 123 features
 
 
-#1. Function to add the currently detected sign to our compiled word/sentence
+#function to add the currently detected sign to our compiled word/sentence
 def add_current_sign():
     global typed_text
     if current_sign:                                                    #only adds if a hand sign is currently detected on camera
@@ -104,14 +104,14 @@ def add_current_sign():
         sentence_label.config(text=f"Compiled Text  ➔  {typed_text}")
 
 
-#2. Function to add a space between words
+#function to add a space between words
 def add_space():
     global typed_text
     typed_text += " "                                                   #appends a single space to typed_text
     sentence_label.config(text=f"Compiled Text  ➔  {typed_text}")
 
 
-#3. Function to delete the last character (Backspace)
+#function to delete the last character (Backspace)
 def backspace_text():
     global typed_text
     typed_text = typed_text[:-1]                                        #[:-1] slices off the very last character of the string
@@ -122,73 +122,88 @@ def backspace_text():
 
 
 def shrink_tab():
-    control_frame.pack_forget()         #remove the control sidebar
+    main_frame.pack_forget()            #hides video camera and sidebar buttons
+    sentence_label.pack_forget()        #hides sentence bar so only countdown is visible
 
-    #reduce font sizes
-    status_label.config(font=("Arial", 11, "bold"), pady=5)     
-    sentence_label.config(font=("Arial", 11, "bold"), pady=5)
-
-    #max window = false
+    #un-maximize the window
     if platform.system() == "Linux":
         root.attributes("-zoomed", False)
     else:
         root.state("normal")
 
-    #make window smaller
-    root.geometry("450x320+15+15")
-
-    #make sure its an overlay on top of others
+    #make it a small floating popup at top-left (x=20, y=20)
+    root.geometry("320x100+20+20")
     root.attributes("-topmost", True)
 
+    #center status_label to fill the entire mini popup
+    status_label.pack_forget()
+    status_label.pack(fill=tk.BOTH, expand=True)
+    status_label.config(font=("Arial", 20, "bold"))
+
+
 def restore_window():
+    root.attributes("-topmost", False)  # disable overlay
 
-    root.attributes("-topmost", False)      #fix overlay
-
-    #resize of text
+    #re-dock status bar at top
+    status_label.pack_forget()
     status_label.config(font=("Arial", 18, "bold"), pady=10)
+    status_label.pack(side=tk.TOP, fill=tk.X)
+
+    #re-dock sentence bar at bottom
     sentence_label.config(font=("Arial", 16, "bold"), pady=12)
+    sentence_label.pack(side=tk.BOTTOM, fill=tk.X)
 
-
-    #repacking window by first collapsing it then packing both all over again
+    #re-dock main middle container
+    main_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
     video_container.pack_forget()
     control_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(15, 0))
     video_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-    #rezoom window 
+    root.geometry("1280x720")
+
+    #re-maximize window
     if platform.system() == "Linux":
         root.attributes("-zoomed", True)
     else:
         root.state("zoomed")
 
-
-#4. Function to clear the entire compiled word/sentence
+#function to clear the entire compiled word/sentence
 def clear_text():
     global typed_text
     typed_text = ""                                                     #resets string to completely empty
     sentence_label.config(text="Compiled Text  ➔  [Empty]")
 
 
-#5. Function that waits 3 seconds (so you can click Notepad/Chrome) and then types the compiled word onto the keyboard
+#function that waits 5 seconds (so you can click Notepad/Chrome) and then types the compiled word onto the keyboard
 def type_to_keyboard():
     global typing_countdown
     if typing_countdown:
         return
 
-    if not typed_text.strip():                                          #if typed_text is empty or only spaces, show warning popup
+    if not typed_text.strip():
         messagebox.showwarning("Warning", "Compile a word or letter first before typing to keyboard!")
         return
-    
 
-    typing_countdown = True                                             #locks status bar so update_frame doesn't overwrite countdown message
+    typing_countdown = True
     shrink_tab()
-    status_label.config(text="Click target window now! Typing to keyboard in 3 seconds...", fg="#00e5ff")
-    root.after(3000, send_keys_now)                                     #waits 3000ms (3 seconds), then runs send_keys_now
+    countdown_step(5)                   # starts live countdown at 5 seconds
 
+
+def countdown_step(seconds_left):
+    if seconds_left > 0:
+        # update label with current remaining second
+        status_label.config(text=f"Typing in {seconds_left}s...", fg="#00e5ff")
+        # wait 1000ms (1 second), then run countdown_step with (seconds_left - 1)
+        root.after(1000, countdown_step, seconds_left - 1)
+    else:
+        status_label.config(text="Typing...", fg="#f0ad4e")
+        # brief 100ms pause before firing keys
+        root.after(100, send_keys_now)
 
 def send_keys_now():
     global typing_countdown
     pyautogui.write(typed_text, interval=0.05)                          #physically types each character onto the OS keyboard with 0.05s between keys
-    status_label.config(text=f"Typed '{typed_text}' to keyboard!", fg="#00ff00")
+    status_label.config(text="Typed!", fg="#00ff00")
     root.after(1500, reset_countdown_flag)                              #keeps confirmation message visible for 1.5s before resuming live status
 
 
