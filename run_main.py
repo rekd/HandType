@@ -121,6 +121,46 @@ def backspace_text():
         sentence_label.config(text="Compiled Text  ➔  [Empty]")
 
 
+def shrink_tab():
+    control_frame.pack_forget()         #remove the control sidebar
+
+    #reduce font sizes
+    status_label.config(font=("Arial", 11, "bold"), pady=5)     
+    sentence_label.config(font=("Arial", 11, "bold"), pady=5)
+
+    #max window = false
+    if platform.system() == "Linux":
+        root.attributes("-zoomed", False)
+    else:
+        root.state("normal")
+
+    #make window smaller
+    root.geometry("450x320+15+15")
+
+    #make sure its an overlay on top of others
+    root.attributes("-topmost", True)
+
+def restore_window():
+
+    root.attributes("-topmost", False)      #fix overlay
+
+    #resize of text
+    status_label.config(font=("Arial", 18, "bold"), pady=10)
+    sentence_label.config(font=("Arial", 16, "bold"), pady=12)
+
+
+    #repacking window by first collapsing it then packing both all over again
+    video_container.pack_forget()
+    control_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(15, 0))
+    video_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+    #rezoom window 
+    if platform.system() == "Linux":
+        root.attributes("-zoomed", True)
+    else:
+        root.state("zoomed")
+
+
 #4. Function to clear the entire compiled word/sentence
 def clear_text():
     global typed_text
@@ -131,11 +171,16 @@ def clear_text():
 #5. Function that waits 3 seconds (so you can click Notepad/Chrome) and then types the compiled word onto the keyboard
 def type_to_keyboard():
     global typing_countdown
+    if typing_countdown:
+        return
+
     if not typed_text.strip():                                          #if typed_text is empty or only spaces, show warning popup
         messagebox.showwarning("Warning", "Compile a word or letter first before typing to keyboard!")
         return
+    
 
     typing_countdown = True                                             #locks status bar so update_frame doesn't overwrite countdown message
+    shrink_tab()
     status_label.config(text="Click target window now! Typing to keyboard in 3 seconds...", fg="#00e5ff")
     root.after(3000, send_keys_now)                                     #waits 3000ms (3 seconds), then runs send_keys_now
 
@@ -150,6 +195,7 @@ def send_keys_now():
 def reset_countdown_flag():
     global typing_countdown
     typing_countdown = False
+    restore_window()
 
 
 #making a window
@@ -280,7 +326,7 @@ def update_frame():
                 status_label.config(text="Waiting for hand...", fg="#f0ad4e")
 
         #make sure bottom compiled text wraps cleanly if a long sentence is built
-        sentence_label.config(wraplength=max(root.winfo_width() - 40, 400))
+        sentence_label.config(wraplength=max(root.winfo_width() - 40, 200))
 
         #code to resize window without changing aspect ratio of camera frame
         avail_w = video_container.winfo_width()
