@@ -209,10 +209,10 @@ def run_training():
     #stratify=y ensures every letter in y is split 80/20 evenly so no letter is underrepresented in training or testing
     X_train_raw, X_test_raw, y_train_raw, y_test_raw = train_test_split(X, y, test_size=0.2, random_state=1, stratify=y)
 
-    # 2. mirror and upgrade training set (doubles training samples: 80% x 2 = 160% data)
+    #mirror and upgrade training set (doubles training samples: 80% x 2 = 160% data)
     X_train, y_train = mirror_and_upgrade(X_train_raw, y_train_raw)
 
-    # 3. mirror and upgrade testing set so models are tested on both left and right hands
+    #mirror and upgrade testing set so models are tested on both left and right hands
     X_test, y_test = mirror_and_upgrade(X_test_raw, y_test_raw)
 
 
