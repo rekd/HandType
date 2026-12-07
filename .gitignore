@@ -1,9 +1,9 @@
-# Virtual environment (machine-specific, never upload)
+#virtual environment (machine-specific, never upload)
 .venv/
 venv/
 env/
 
-# Python bytecode caches
+#python bytecode caches
 __pycache__/
 *.py[cod]
 *.pyc
