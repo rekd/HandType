@@ -19,15 +19,20 @@ A real-time American Sign Language (ASL) recognition app built with a webcam, Me
 - [x] 123 engineered geometric features derived from those landmarks
 - [x] Side-by-side comparison of Random Forest, SVM, MLP, and KNN, saving the winner with `joblib`
 - [x] GUI trainer with jitter-noise testing and confidence-based tie-breaking
+- [x] Both hands supported by mirroring every sample during training and testing
+- [x] 28 trained classes, including M, J, Z, P, Q, Hello, and Okay
+- [x] J and Z represented as static hand symbols instead of motion-based signs
 - [x] Live prediction with 10-frame smoothing and confidence display
 - [x] Sentence builder with add sign, space, backspace, and clear controls
+- [x] Autocomplete bar with three matching word suggestions from a 9,966-word list
+- [x] Small floating always-on-top countdown popup before keyboard output
 - [x] OS-level virtual keyboard output into any active window using `pyautogui`
 - [x] `data/` and `models/` directories created automatically if missing
 - [x] Earlier scripts preserved in `legacy/` for traceability
 
 ### Planned / Not Done Yet
-- [ ] Collect more samples in `data/asl_data.csv`, especially for weaker or lookalike signs
-- [ ] Smoother typing experience with fewer steps and faster output
+- [ ] More samples for the remaining lookalike signs
+- [ ] Further smooth the typing experience with fewer steps and faster output
 - [ ] Collect data and train models directly from the main app
 - [ ] Move camera index and file paths into a config file instead of hard-coding them
 - [ ] Support punctuation signs alongside letters and words
@@ -41,12 +46,12 @@ A real-time American Sign Language (ASL) recognition app built with a webcam, Me
 HandType/
 │
 ├── data/
-│   └── asl_data.csv                          #samples written by data_collection.py
+│   ├── asl_data.csv                          #7,916 labelled samples across 28 classes
+│   └── words.txt                             #9,966 common English words for autocomplete
 │
 ├── models/
 │   ├── asl_model.joblib                      #active model loaded by run_main.py
-│   ├── asl_model.pkl                         #old pickle model, kept for reference
-│   └── hand_landmarker.task                  #MediaPipe hand landmark model asset
+│   └── asl_model.pkl                         #old pickle model, kept for reference
 │
 ├── legacy/                                   #older versions kept so project evolution is traceable
 │   ├── data_collection_cmd.py                #CLI collector before the Tkinter GUI
@@ -58,12 +63,14 @@ HandType/
 ├── data_collection.py                        #step 1: collect landmark samples
 ├── train_model.py                            #step 2: train & compare classifiers
 ├── run_main.py                               #step 3: run the real-time translator app
+├── word_data.py                              #helper: downloads and formats data/words.txt
+├── hand_landmarker.task                      #unused MediaPipe asset, kept for reference
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-> **Important:** Everything inside `legacy/` is archival. Only use the three top-level scripts: `data_collection.py`, `train_model.py`, and `run_main.py`.  
+> **Important:** Everything inside `legacy/` is archival. Use only `data_collection.py`, `train_model.py`, and `run_main.py`; `word_data.py` is a helper imported by `run_main.py`.  
 > The older pickle-era scripts generate **115 features**, whereas the current joblib-era scripts (`train_model.py` and `run_main.py`) generate **123 features**—they are not compatible with each other.
 
 ---
@@ -71,19 +78,19 @@ HandType/
 ## How It Works (3 Steps)
 
 ### 1. Collect Data -> `data_collection.py`
-Opens a maximized Tkinter GUI with a live webcam feed. Enter a letter or word label, then press <kbd>S</kbd> (or click **Save Sample**) to record a sample. Each sample converts the 21 MediaPipe hand landmarks into 42 wrist-relative, scale-invariant coordinates and appends them as a row in `data/asl_data.csv`. You can also toggle **Auto-Record** to capture samples continuously.
+Opens a maximized Tkinter GUI with a live webcam feed. Enter a letter or word label, then press <kbd>S</kbd> (or click **Save Sample**) to record a sample. Each sample converts the 21 MediaPipe hand landmarks into 42 wrist-relative, scale-invariant coordinates and appends them as a row in `data/asl_data.csv`. Letters that need motion in standard ASL, such as **J** and **Z**, are represented here as static hand symbols. You can also toggle **Auto-Record** to capture samples continuously.
 
 * **Shortcuts:** <kbd>Enter</kbd> = set active letter · <kbd>S</kbd> = save sample · <kbd>Backspace</kbd> = undo last sample · <kbd>Delete</kbd> = delete all samples for active letter · <kbd>Esc</kbd> = quit
 
 ### 2. Train a Model -> `train_model.py`
-Loads `data/asl_data.csv` and expands each sample from **42** to **123 geometric features** (pairwise distances between the thumb tip, adjacent fingertips, and finger base knuckles). It trains and compares four classifiers (**Random Forest**, **SVM**, **MLP Neural Network**, and **K-Nearest Neighbours**) evaluates them against synthetic "hand-shake"  jitter noise on the test split, breaks ties using prediction confidence, displays the full per-sign report in the GUI, and saves the winning classifier to `models/asl_model.joblib`.
+Loads `data/asl_data.csv` and expands each sample from **42** to **123 geometric features** (pairwise distances between the thumb tip, adjacent fingertips, and finger base knuckles). Every sample is also mirrored by flipping its x-coordinates, so the model is trained and tested on **both left and right hands**. It compares four classifiers (**Random Forest**, **SVM**, **MLP Neural Network**, and **K-Nearest Neighbours**), evaluates them against synthetic "hand-shake" jitter noise on the test split, breaks ties using prediction confidence, displays the full per-sign report in the GUI, and saves the winning classifier to `models/asl_model.joblib`.
 
 * **Shortcuts:** <kbd>Enter</kbd> = train models · <kbd>Esc</kbd> = quit
 
 ### 3. Run the Translator -> `run_main.py`
-Loads `models/asl_model.joblib`, predicts your sign live from the webcam, smooths predictions over a 10-frame rolling window to prevent flickering, and displays live confidence percentages. Build words and sentences inside the app, then press <kbd>T</kbd> to trigger a 3-second focus countdown and type the compiled text into any open application on your computer.
+Loads `models/asl_model.joblib`, predicts your sign live from the webcam, smooths predictions over a 10-frame rolling window to prevent flickering, and displays live confidence percentages. Build words and sentences inside the app. A bottom bar suggests up to three matching words from `data/words.txt`, which you can accept with <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd>. Press <kbd>T</kbd> to start a 5-second countdown inside a small floating popup; the app then types the compiled text into any open application and restores its normal window.
 
-* **Shortcuts:** <kbd>Enter</kbd> / <kbd>S</kbd> = add detected sign · <kbd>Space</kbd> = add space · <kbd>Backspace</kbd> = delete last character · <kbd>Delete</kbd> = clear all · <kbd>T</kbd> = type to keyboard · <kbd>Esc</kbd> = quit
+* **Shortcuts:** <kbd>Enter</kbd> / <kbd>S</kbd> = add detected sign · <kbd>Space</kbd> = add space · <kbd>Backspace</kbd> = delete last character · <kbd>Delete</kbd> = clear all · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> = accept word suggestion · <kbd>T</kbd> = type to keyboard · <kbd>Esc</kbd> = quit
 
 ---
 
@@ -97,6 +104,7 @@ Loads `models/asl_model.joblib`, predicts your sign live from the webcam, smooth
     ```bash
     sudo apt install python3-tk
     ```
+* **Internet connection on first run** to download the word list. If the download fails, the app falls back to a small built-in word list.
 
 ---
 
@@ -124,6 +132,12 @@ pip install -r requirements.txt
 python data_collection.py
 python train_model.py
 python run_main.py
+```
+
+The word list is downloaded automatically on first run. To refresh it manually, run:
+
+```bash
+python word_data.py
 ```
 
 ---
@@ -155,14 +169,17 @@ python run_main.py
   * `legacy/test_model_joblib.py` → `run_main.py` *(real-time translator with 10-frame smoothing and sentence building)*
 ---
 * **Phase 5: Virtual Keyboard Output:**  
-  Added OS-level typing to `run_main.py` via `pyautogui`. Pressing <kbd>T</kbd> starts a 3-second countdown (giving you time to focus Notepad, a browser, or a chat app) and types the compiled sentence character by character.
+  Added OS-level typing to `run_main.py` via `pyautogui`. Pressing <kbd>T</kbd> originally started a 3-second countdown before typing the compiled sentence.
+---
+* **Phase 6: Dataset and Usability Improvements:**  
+  Expanded the dataset to **7,916 samples across 28 classes**. Added **M** using a consistent tucked-thumb shape so it no longer gets confused with S, N, and T; added **J** and **Z** as static symbols; added **P** and **Q**. Training now mirrors every sample so both hands work. The translator gained three-word autocomplete from a 9,966-word frequency list, and the typing countdown became a small floating always-on-top popup with 5 seconds.
 ---
 ### Where It's Going Next
-1. Expand `data/asl_data.csv` with more samples and add punctuation gestures.
+1. Collect more samples for the remaining weak or lookalike signs.
 2. Streamline keyboard output so typing into external apps feels faster and more seamless.
-3. Move camera index and file paths into a central configuration file.
-4. Add an in-app visual sign legend popup showing all supported hand shapes.
-5. Unify data collection, model training, and live translation into a single all-in-one interface.
+3. Collect data and train models directly from the main app.
+4. Move camera index and file paths into a central configuration file.
+5. Add punctuation gestures and an in-app visual sign legend.
 
 ---
 
@@ -177,14 +194,14 @@ python run_main.py
 | File | Purpose |
 | :--- | :--- |
 | `data_collection.py` | GUI webcam tool that records normalized landmark samples into `data/asl_data.csv` |
-| `data/asl_data.csv` | Collected landmark dataset (currently 1,706 samples) |
+| `data/asl_data.csv` | Collected landmark dataset (7,916 samples, 28 classes) |
 | `legacy/data_collection_cmd.py` | Original command-line collector that `data_collection.py` evolved from |
 
 ### Model Training
 | File | Purpose |
 | :--- | :--- |
-| `train_model.py` | GUI trainer that compares 4 classifiers and saves the winner to `models/asl_model.joblib` |
-| `models/asl_model.joblib` | Winning trained classifier and its name, loaded by `run_main.py` |
+| `train_model.py` | GUI trainer that compares 4 classifiers, mirrors samples for both hands, and saves the winner to `models/asl_model.joblib` |
+| `models/asl_model.joblib` | Winning trained classifier (currently K-Nearest Neighbours, 28 classes), loaded by `run_main.py` |
 | `models/asl_model.pkl` | Earlier pickle-format Random Forest model kept for reference |
 | `legacy/train_multiple.py` | Intermediate terminal-based 4-model comparison script |
 | `legacy/train_randomforest(usingpickle).py` | Original Random Forest trainer producing `models/asl_model.pkl` |
@@ -198,7 +215,9 @@ python run_main.py
 ### Assets & Setup
 | File | Purpose |
 | :--- | :--- |
-| `models/hand_landmarker.task` | MediaPipe hand landmark model asset |
+| `data/words.txt` | 9,966 common English words used for autocomplete |
+| `word_data.py` | Helper that downloads and formats `data/words.txt` |
+| `hand_landmarker.task` | Unused MediaPipe hand landmark asset, kept for reference |
 | `requirements.txt` | Python package list for environment setup |
 | `.gitignore` | Excludes `.venv/`, `__pycache__/`, and temporary files from Git |
 | `README.md` | Project documentation |
