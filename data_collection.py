@@ -174,7 +174,7 @@ def save_current_sample():
         savecounter += 1                                        #save counter increment by 1 and prompted
         print(f"Saved {LETTER}: {savecounter}")
         status_label.config(text=f"Letter: '{LETTER}' | Saved: {savecounter} (Hold [S] or Click Save)")  # 
-        summary_label.config(text=get_all_counts_text())        # 
+        summary_label.config(text=get_all_counts_text())        
 
 
 
