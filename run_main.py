@@ -13,12 +13,10 @@ from tkinter import messagebox                          #imports popup dialog bo
 from PIL import Image, ImageTk                          #imports Pillow library to convert OpenCV images into Tkinter-compatible images
 from word_data import pull_words
 
-
-
 #path to the saved trained model file
 base_dir = os.path.dirname(os.path.abspath(__file__))              #project root
 model_file = os.path.join(base_dir, "models", "asl_model.joblib")   #models/ folder
-words_file = os.path.join(base_dir,"data", "words.txt")             #data/words.txt
+words_file = os.path.join(base_dir, "data", "words.txt")             #data/words.txt
 
 if not os.path.exists(model_file):
     print("Error: 'asl_model.joblib' not found! Run train_model.py first.")
@@ -26,31 +24,25 @@ if not os.path.exists(model_file):
 
 def load_common_words():
     if not os.path.exists(words_file):                 #pull words from internet if not there
-            success = pull_words()
-            if not success:                             #if cant pull then gives standard words
-                return ["HELLO", "HELP", "HOW", "THANK", "YOU", "PLEASE", "YES", "NO", "OKAY"]
+        success = pull_words()
+        if not success:                             #if cant pull then gives standard words
+            return ["HELLO", "HELP", "HOW", "THANK", "YOU", "PLEASE", "YES", "NO", "OKAY"]
     with open(words_file, "r", encoding="utf-8") as f:
         return [line.strip().upper() for line in f if line.strip()]
 
 COMMON_WORDS = load_common_words()
 current_suggestions = []   #will hold the top 3 matching words
 
-
-
 #load the winning classifier and its name from asl_model.joblib
 model_data = joblib.load(model_file)
 model = model_data["model"]                             #the trained classifier object
 model_name = model_data.get("name", "Classifier")       #the name of the winning classifier
-
-
-
 
 #camera setup for Windows vs Linux
 if platform.system() == "Windows":                      #for windows we are using CAP_DSHOW to use windows camera driver instead of default
     cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)            #selecting camera id 0
 else:
     cap = cv2.VideoCapture(0)                           #for linux as linux doesn't have CAP_DSHOW we are using default camera driver
-
 
 detector = HandDetector(maxHands=1)                     #only 1 hand used
 
@@ -60,12 +52,37 @@ current_confidence = 0.0                                #stores the confidence p
 typed_text = ""                                         #stores the compiled word/sentence built by the user
 typing_countdown = False                                #flag to keep the 3-second countdown message visible on the status bar
 
+#THEME PALLETE
+THEME = {
+    "base": "#1e1e2e",           #main window background
+    "mantle": "#181825",         #suggestions bar & secondary background
+    "crust": "#11111b",          #top banner & compiled text bar
+    "surface": "#252538",        #control panel / sidebar
+    "surface_light": "#313244",  #active button background
+    "text": "#cdd6f4",           #main text
+    "subtext": "#a6adc8",        #secondary text
+    "overlay": "#585b70",        #disabled button text
+
+    #Accent colors for buttons
+    "green_bg": "#233d34", "green_fg": "#a6e3a1",   #add button 
+    "blue_bg": "#263b52",  "blue_fg": "#89b4fa",    #space button 
+    "mauve_bg": "#3f2d4e", "mauve_fg": "#cba6f7",   #backspace 
+    "red_bg": "#4d232e",   "red_fg": "#f38ba8",     #clear All 
+    "peach_bg": "#4a3328", "peach_fg": "#fab387",   #type to keyboard 
+    "quit_bg": "#313244",  "quit_fg": "#cdd6f4",    #quit
+
+    #Status accents
+    "cyan": "#89dceb",           #compiled text & active suggestions
+    "yellow": "#f9e2af",         #waiting for hand
+}
+
 def update_suggestions():
     global current_suggestions
 
     if typed_text and not typed_text.endswith(" "):
         current_word = typed_text.split()[-1].upper()
-    else: current_word = ""
+    else:
+        current_word = ""
 
     current_suggestions = []
     if current_word:
@@ -75,26 +92,25 @@ def update_suggestions():
             if len(current_suggestions) == 3:
                 break
 
-
     buttons = [sugg_btn1, sugg_btn2, sugg_btn3]
     for i in range(3):
         if i < len(current_suggestions):
             buttons[i].config(
                 text=f"[{i+1}]  {current_suggestions[i]}",
                 state=tk.NORMAL,
-                bg="#2e3440",
-                fg="#00e5ff"
+                bg=THEME["surface_light"],
+                fg=THEME["cyan"]
             )
         else:
             # no word for this slot, disable the button
             buttons[i].config(
                 text=f"[{i+1}]  ---",
                 state=tk.DISABLED,
-                bg="#1a1b26",
-                fg="#555577"
+                bg=THEME["mantle"],
+                fg=THEME["overlay"]
             )
 
-def apply_suggestions(index):
+def apply_suggestion(index):
     global typed_text
     if index < len(current_suggestions):
         chosen_word = current_suggestions[index]
@@ -123,7 +139,6 @@ def normalize_landmarks(points):
     #scale invariance (so hand distance from camera doesn't matter)
     max_val = max(map(abs, row)) or 1                   #map applies absolute to whole row so values positive then max chooses max value
     return [round(val / max_val, 4) for val in row]     #dividing by the largest absolute coordinate value forces all points into [-1.0, 1.0] range
-
 
 #function to increase the features of each sample by using more parameters that help model better distinguish our data
 def upgrade_features(row_42):
@@ -155,7 +170,6 @@ def upgrade_features(row_42):
 
     return extra_features                                               #now we have 123 features
 
-
 #function to add the currently detected sign to our compiled word/sentence
 def add_current_sign():
     global typed_text
@@ -168,8 +182,7 @@ def add_current_sign():
             typed_text += current_sign                                  #if it's a single letter ('A', 'B'), attach it directly to build a word
 
         sentence_label.config(text=f"Compiled Text  ➔  {typed_text}")
-    update_suggestions()
-
+        update_suggestions()
 
 #function to add a space between words
 def add_space():
@@ -177,7 +190,6 @@ def add_space():
     typed_text += " "                                                   #appends a single space to typed_text
     sentence_label.config(text=f"Compiled Text  ➔  {typed_text}")
     update_suggestions()
-
 
 #function to delete the last character (Backspace)
 def backspace_text():
@@ -189,10 +201,10 @@ def backspace_text():
         sentence_label.config(text="Compiled Text  ➔  [Empty]")
     update_suggestions()
 
-
 def shrink_tab():
     main_frame.pack_forget()            #hides video camera and sidebar buttons
     sentence_label.pack_forget()        #hides sentence bar so only countdown is visible
+    suggestion_frame.pack_forget()      #hides word suggestions
 
     #un-maximize the window
     if platform.system() == "Linux":
@@ -207,29 +219,28 @@ def shrink_tab():
     #center status_label to fill the entire mini popup
     status_label.pack_forget()
     status_label.pack(fill=tk.BOTH, expand=True)
-    status_label.config(font=("Arial", 20, "bold"))
-    suggestion_frame.pack_forget()   #hides word suggestions
-
+    status_label.config(font=("Arial", 20, "bold"), bg=THEME["crust"])
 
 def restore_window():
     root.attributes("-topmost", False)  # disable overlay
 
     #re-dock status bar at top
     status_label.pack_forget()
-    status_label.config(font=("Arial", 18, "bold"), pady=10)
+    status_label.config(font=("Arial", 18, "bold"), pady=10, bg=THEME["crust"])
     status_label.pack(side=tk.TOP, fill=tk.X)
 
     #re-dock sentence bar at bottom
-    sentence_label.config(font=("Arial", 16, "bold"), pady=12)
+    sentence_label.config(font=("Arial", 16, "bold"), pady=12, bg=THEME["crust"], fg=THEME["cyan"])
     sentence_label.pack(side=tk.BOTTOM, fill=tk.X)
+
+    #re-dock word suggestion bar directly above sentence bar
+    suggestion_frame.pack(side=tk.BOTTOM, fill=tk.X)
 
     #re-dock main middle container
     main_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
     video_container.pack_forget()
     control_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(15, 0))
     video_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-
-    suggestion_frame.pack(side=tk.BOTTOM, fill=tk.X)   #brings suggestion bar back
 
     root.geometry("1280x720")
 
@@ -246,7 +257,6 @@ def clear_text():
     sentence_label.config(text="Compiled Text  ➔  [Empty]")
     update_suggestions()
 
-
 #function that waits 5 seconds (so you can click Notepad/Chrome) and then types the compiled word onto the keyboard
 def type_to_keyboard():
     global typing_countdown
@@ -261,35 +271,32 @@ def type_to_keyboard():
     shrink_tab()
     countdown_step(5)                   # starts live countdown at 5 seconds
 
-
 def countdown_step(seconds_left):
     if seconds_left > 0:
         # update label with current remaining second
-        status_label.config(text=f"Typing in {seconds_left}s...", fg="#00e5ff")
+        status_label.config(text=f"Typing in {seconds_left}s...", fg=THEME["cyan"])
         # wait 1000ms (1 second), then run countdown_step with (seconds_left - 1)
         root.after(1000, countdown_step, seconds_left - 1)
     else:
-        status_label.config(text="Typing...", fg="#f0ad4e")
+        status_label.config(text="Typing...", fg=THEME["peach_fg"])
         # brief 100ms pause before firing keys
         root.after(100, send_keys_now)
 
 def send_keys_now():
     global typing_countdown
     pyautogui.write(typed_text, interval=0.05)                          #physically types each character onto the OS keyboard with 0.05s between keys
-    status_label.config(text="Typed!", fg="#00ff00")
+    status_label.config(text="Typed!", fg=THEME["green_fg"])
     root.after(1500, reset_countdown_flag)                              #keeps confirmation message visible for 1.5s before resuming live status
-
 
 def reset_countdown_flag():
     global typing_countdown
     typing_countdown = False
     restore_window()
 
-
 #making a window
 root = tk.Tk()                                                          #root is our window
 root.title(f"Sign Language Translator  |  Active Model: {model_name}")  #shows winning model name in window title bar
-root.configure(bg="#1e1e2e")                                            #window background color
+root.configure(bg=THEME["base"])                                        #window background color
 root.geometry("1280x720")
 
 #opening window as maximized
@@ -298,78 +305,84 @@ if platform.system() == "Linux":
 else:
     root.state("zoomed")                                                #works on windows
 
-
 #top status banner showing live detected sign and confidence percentage
-status_label = tk.Label(root, text="Waiting for hand...", font=("Arial", 18, "bold"), bg="#11111b", fg="#f0ad4e", pady=10)
+status_label = tk.Label(root, text="Waiting for hand...", font=("Arial", 18, "bold"), 
+                        bg=THEME["crust"], fg=THEME["yellow"], pady=10)
 status_label.pack(side=tk.TOP, fill=tk.X)                               #docks banner at top and stretches across full width (X-axis)
 
-
 #bottom banner showing the compiled word/sentence built by the user
-sentence_label = tk.Label(root, text="Compiled Text  ➔  [Empty]", font=("Arial", 16, "bold"), bg="#11111b", fg="#00e5ff", pady=12, padx=15, justify="center")
+sentence_label = tk.Label(root, text="Compiled Text  ➔  [Empty]", font=("Arial", 16, "bold"), 
+                          bg=THEME["crust"], fg=THEME["cyan"], pady=12, padx=15, justify="center")
 sentence_label.pack(side=tk.BOTTOM, fill=tk.X)                          #docks banner at bottom and stretches across full width (X-axis)
 
+#horizontal bar for 3 word suggestion buttons
+suggestion_frame = tk.Frame(root, bg=THEME["mantle"], pady=6)
+suggestion_frame.pack(side=tk.BOTTOM, fill=tk.X)
+
+sugg_btn1 = tk.Button(suggestion_frame, text="[1]  ---", font=("Arial", 12, "bold"), 
+                      bg=THEME["mantle"], fg=THEME["overlay"], state=tk.DISABLED, width=18, 
+                      command=lambda: apply_suggestion(0))
+sugg_btn1.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
+
+sugg_btn2 = tk.Button(suggestion_frame, text="[2]  ---", font=("Arial", 12, "bold"), 
+                      bg=THEME["mantle"], fg=THEME["overlay"], state=tk.DISABLED, width=18, 
+                      command=lambda: apply_suggestion(1))
+sugg_btn2.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
+
+sugg_btn3 = tk.Button(suggestion_frame, text="[3]  ---", font=("Arial", 12, "bold"), 
+                      bg=THEME["mantle"], fg=THEME["overlay"], state=tk.DISABLED, width=18, 
+                      command=lambda: apply_suggestion(2))
+sugg_btn3.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
 
 #middle container holding the video feed on the left and button panel on the right
-main_frame = tk.Frame(root, bg="#1e1e2e", padx=15, pady=10)
+main_frame = tk.Frame(root, bg=THEME["base"], padx=15, pady=10)
 main_frame.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
-
 #right sidebar frame for buttons
-control_frame = tk.Frame(main_frame, bg="#2a2a3c", padx=25, pady=20)
+control_frame = tk.Frame(main_frame, bg=THEME["surface"], padx=25, pady=20)
 control_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(15, 0))
-
 
 #fixed black container on the left side to hold the camera display
 video_container = tk.Frame(main_frame, bg="black")
 video_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-video_container.pack_propagate(False)                                   #prevents video image from stretching container and pushing widgets off screen
+video_container.pack_propagate(False)                                  #prevents video image from stretching container and pushing widgets off screen
 
 camera_video = tk.Label(video_container, bg="black")
 camera_video.pack(expand=True)                                          #centers the camera feed inside the black video_container
 
-
 #sidebar title label
-tk.Label(control_frame, text="Translator Controls", font=("Arial", 16, "bold"), bg="#2a2a3c", fg="white").pack(pady=8)
+tk.Label(control_frame, text="Translator Controls", font=("Arial", 16, "bold"), 
+         bg=THEME["surface"], fg=THEME["text"]).pack(pady=8)
 
 #green button adds current detected sign to compiled word
-add_btn = tk.Button(control_frame, text="Add Sign [Enter / S]", font=("Arial", 14, "bold"), bg="#5cb85c", fg="white", width=22, command=add_current_sign)
+add_btn = tk.Button(control_frame, text="Add Sign [Enter / S]", font=("Arial", 14, "bold"), 
+                    bg=THEME["green_bg"], fg=THEME["green_fg"], width=22, command=add_current_sign)
 add_btn.pack(pady=8, ipady=6)
 
 #blue button adds a space between words
-space_btn = tk.Button(control_frame, text="Add Space [Space]", font=("Arial", 14, "bold"), bg="#0275d8", fg="white", width=22, command=add_space)
+space_btn = tk.Button(control_frame, text="Add Space [Space]", font=("Arial", 14, "bold"), 
+                     bg=THEME["blue_bg"], fg=THEME["blue_fg"], width=22, command=add_space)
 space_btn.pack(pady=8, ipady=6)
 
 #purple button deletes the last character
-backspace_btn = tk.Button(control_frame, text="Backspace [BackSpace]", font=("Arial", 14, "bold"), bg="#873E98", fg="white", width=22, command=backspace_text)
+backspace_btn = tk.Button(control_frame, text="Backspace [BackSpace]", font=("Arial", 14, "bold"), 
+                         bg=THEME["mauve_bg"], fg=THEME["mauve_fg"], width=22, command=backspace_text)
 backspace_btn.pack(pady=8, ipady=6)
 
 #red button clears the entire compiled sentence
-clear_btn = tk.Button(control_frame, text="Clear All [DEL]", font=("Arial", 14, "bold"), bg="#d80202", fg="white", width=22, command=clear_text)
+clear_btn = tk.Button(control_frame, text="Clear All [DEL]", font=("Arial", 14, "bold"), 
+                      bg=THEME["red_bg"], fg=THEME["red_fg"], width=22, command=clear_text)
 clear_btn.pack(pady=8, ipady=6)
 
 #orange button types the compiled word onto the OS keyboard after 3 seconds
-type_btn = tk.Button(control_frame, text="Type to Keyboard [T]", font=("Arial", 14, "bold"), bg="#f0ad4e", fg="white", width=22, command=type_to_keyboard)
+type_btn = tk.Button(control_frame, text="Type to Keyboard [T]", font=("Arial", 14, "bold"), 
+                     bg=THEME["peach_bg"], fg=THEME["peach_fg"], width=22, command=type_to_keyboard)
 type_btn.pack(pady=8, ipady=6)
 
 #dark grey button closes the window
-quit_btn = tk.Button(control_frame, text="Quit [Esc]", font=("Arial", 14, "bold"), bg="#44445c", fg="white", width=22, command=root.destroy)
+quit_btn = tk.Button(control_frame, text="Quit [Esc]", font=("Arial", 14, "bold"), 
+                     bg=THEME["quit_bg"], fg=THEME["quit_fg"], width=22, command=root.destroy)
 quit_btn.pack(side=tk.BOTTOM, pady=10, ipady=6)
-
-#horizontal bar for 3 word suggestion buttons
-suggestion_frame = tk.Frame(root, bg="#181825", pady=6)
-suggestion_frame.pack(side=tk.BOTTOM, fill=tk.X)
-
-sugg_btn1 = tk.Button(suggestion_frame, text="[1]  None", font=("Arial", 12, "bold"), bg="#1a1b26", fg="#555577", state=tk.DISABLED, width=18, command=lambda: apply_suggestions(0))
-sugg_btn1.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
-
-sugg_btn2 = tk.Button(suggestion_frame, text="[2]  None", font=("Arial", 12, "bold"), bg="#1a1b26", fg="#555577", state=tk.DISABLED, width=18, command=lambda: apply_suggestions(1))
-sugg_btn2.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
-
-sugg_btn3 = tk.Button(suggestion_frame, text="[3]  None", font=("Arial", 12, "bold"), bg="#1a1b26", fg="#555577", state=tk.DISABLED, width=18, command=lambda: apply_suggestions(2))
-sugg_btn3.pack(side=tk.LEFT, expand=True, padx=8, ipady=4)
-
-
-
 
 #handles keyboard shortcuts inside the tkinter window
 def on_key_press(event):
@@ -381,21 +394,18 @@ def on_key_press(event):
         backspace_text()
     elif event.keysym == "Delete":                                      #Delete clears the whole compiled text
         clear_text()
-    elif event.keysym in ("t", "T"):                                    #T triggers 3-second countdown to type compiled word onto keyboard
+    elif event.keysym in ("t", "T"):                                    #T triggers 5-second countdown to type compiled word onto keyboard
         type_to_keyboard()
     elif event.keysym == "Escape":                                      #Escape closes the window
         root.destroy()
-
     elif event.keysym in ("1", "KP_1"):
-        apply_suggestions(0)
+        apply_suggestion(0)
     elif event.keysym in ("2", "KP_2"):
-        apply_suggestions(1)
+        apply_suggestion(1)
     elif event.keysym in ("3", "KP_3"):
-        apply_suggestions(2)
-
+        apply_suggestion(2)
 
 root.bind("<KeyPress>", on_key_press)
-
 
 #function to update the camera frame and run live sign prediction
 def update_frame():
@@ -426,14 +436,14 @@ def update_frame():
             if not typing_countdown:
                 status_label.config(
                     text=f"Detected Sign: '{current_sign}'  |  Confidence: {current_confidence:.1f}%  (Press [Enter] or [S] to Add)",
-                    fg="#00ff00"
+                    fg=THEME["green_fg"]
                 )
         else:
             prediction_history.clear()                                  #clear history when hand leaves camera view
             current_sign = ""
             current_confidence = 0.0
             if not typing_countdown:
-                status_label.config(text="Waiting for hand...", fg="#f0ad4e")
+                status_label.config(text="Waiting for hand...", fg=THEME["yellow"])
 
         #make sure bottom compiled text wraps cleanly if a long sentence is built
         sentence_label.config(wraplength=max(root.winfo_width() - 40, 200))
@@ -455,7 +465,6 @@ def update_frame():
         camera_video.configure(image=img_tk)
 
     root.after(10, update_frame)                                        #updating frame after 10ms (loops function)
-
 
 update_frame()                                                          #initial run for function to start camera loop
 root.mainloop()                                                         #starts the tkinter gui event loop and keeps the window open until destroyed
