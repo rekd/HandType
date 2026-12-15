@@ -8,7 +8,7 @@ import platform                                         #lib to get the type of 
 import tkinter as tk                                    #gui lib
 from tkinter import messagebox                          #imports popup dialog boxes for warnings/errors
 from PIL import Image, ImageTk                          #imports Pillow library to convert OpenCV images into Tkinter-compatible images 
-
+import numpy as np
 
 #cv2 displayes images in form of numpy array pixels and image converts it into standard PIL image object which Imagetk integrates into tkinter library
 
@@ -30,11 +30,18 @@ else:
 
 
 
-detector = HandDetector(maxHands=1)             #only 1 hand used
+detector = HandDetector(    
+    maxHands=1,                 #only 1 hand used
+
+    staticMode=False,           #video tracking mode (tracks between frames)
+    modelComplexity=1,          #uses the full landmark model for better precision
+    detectionCon=0.7,           #70% confidence required to detect palm
+    minTrackCon=0.7             #70% confidence required to keep tracking fingers
+    )             
 savecounter = 0                                 #counter for number of samples saved
 auto_record = False                             #a flag for whether to auto or manually catch samples
 current_points = None                           #stores the 21 hand landmarks of the current frame so the Save button can access them 
-
+display_points = None                           #holds smoothed pixel coordinates for drawing on screen only
 
 
 
@@ -228,9 +235,9 @@ def undo_lastsample():
 def toggle_auto_record():
     global auto_record                                  #imports autorecord variable
     auto_record = not auto_record                       #switches it from true to false // or false to true depending on previous toggle 
-    if auto_record:                                     # 
+    if auto_record:                                     
         auto_btn.config(text="STOP Auto-Record", bg=THEME["red_bg"], fg=THEME["red_fg"])          #red/crimson button if autorecording
-    else:                                               # 
+    else:                                               
         auto_btn.config(text="Start Auto-Record", bg=THEME["blue_bg"], fg=THEME["blue_fg"])         #blue button if not autorecording
 
 
@@ -390,7 +397,7 @@ camera_video.bind("<Button-1>", lambda e: root.focus_set())  #clicking the video
 
 #oldcode -  while True:
 def update_frame():                                     #function to update the frame and make checks
-    global current_points                               # 
+    global current_points, display_points                              # 
     success, img = cap.read()   #read the camera frame
     #oldcode -  if not success:
     #oldcode -      break                  #if camera frame cant be read we will break out of loop
@@ -401,22 +408,30 @@ def update_frame():                                     #function to update the 
 
         if hands:
             points = hands[0]['lmList']     #we are only using 1 hand so we take the first hand detected and get its landmark points
-            current_points = points                     #stores the 21 points in global variable so save_current_sample() can use them 
+            current_points = points                     #stores the RAW 21 points so save_current_sample() saves original data
 
+            # Convert (x, y) to a numpy array for visual smoothing
+            raw_pixels = np.array([[p[0], p[1]] for p in points], dtype=np.float32)
 
+            if display_points is None:
+                display_points = raw_pixels
+            else:
+                #60% current frame + 40% previous frame (kills micro-jitters without any noticeable lag)
+                display_points = 0.60 * raw_pixels + 0.40 * display_points
 
-            # Draw your custom skeleton
+            pts_draw = display_points.astype(int)
+
+            # Draw your custom skeleton using smoothed display points
             for a, b in BONES:
-                cv2.line(img, tuple(points[a][:2]), tuple(points[b][:2]), (255, 255, 255), 3)   #this draws the bones of the hand skeleton in white color with thickness of 3 and and b are the indices of the two points to be connected by a line and points[a][:2] gives the x and y coordinates of point a and points[b][:2] gives the x and y coordinates of point b
-            for px, py, pz in points:
-                cv2.circle(img, (px, py), 5, (0, 0, 255), cv2.FILLED)                           #this draws the landmark points of the hand skeleton in red color with radius of 5 and px, py are the x and y coordinates of the landmark point and pz is the depth coordinate which we are not using here as pnly frames
-
-
+                cv2.line(img, tuple(pts_draw[a]), tuple(pts_draw[b]), (255, 255, 255), 3)
+            for pt in pts_draw:
+                cv2.circle(img, tuple(pt), 5, (0, 0, 255), cv2.FILLED)
 
             if auto_record:                             #checking if autorecord true 
                 save_current_sample()                   #if true then save current sample automatically (function will loop later)
         else:                                           
             current_points = None                       #if not hands then no current points, clears val
+            display_points = None                       #reset smoothing when hand leaves camera
 
 
 
