@@ -30,12 +30,15 @@ A real-time **American Sign Language (ASL) recognition** app built with a webcam
 - [x] Earlier scripts preserved in `legacy/` for traceability
 - [x] More samples for the remaining lookalike signs
 - [x] Further smooth the typing experience with fewer steps and faster output
+- [x] `THEME` color palette dictionaries in the translator and data-collection GUIs
+- [x] Tuned hand-detection thresholds and visually smoothed skeleton drawing to reduce camera jitter
 
 ### Planned / Not Done Yet
 - [ ] Collect data and train models directly from the main app
-- [ ] Move camera index and file paths into a config file instead of hard-coding them
+- [ ] Move camera index, unified theme, and file paths into a config file instead of hard-coding them
 - [ ] Support punctuation signs alongside letters and words
 - [ ] Add an in-app visual reference legend showing hand shapes for all supported signs
+- [ ] Add Text-to-Speech
 
 ---
 
@@ -45,7 +48,7 @@ A real-time **American Sign Language (ASL) recognition** app built with a webcam
 HandType/
 │
 ├── data/
-│   ├── asl_data.csv                          #7,916 labelled samples across 28 classes
+│   ├── asl_data.csv                          #8,467 labelled samples across 28 classes
 │   └── words.txt                             #9,966 common English words for autocomplete
 │
 ├── models/
@@ -77,7 +80,7 @@ HandType/
 ## How It Works (3 Steps)
 
 ### 1. Collect Data -> `data_collection.py`
-Opens a maximized Tkinter GUI with a live webcam feed. Enter a letter or word label, then press <kbd>S</kbd> (or click **Save Sample**) to record a sample. Each sample converts the 21 MediaPipe hand landmarks into 42 wrist-relative, scale-invariant coordinates and appends them as a row in `data/asl_data.csv`. Letters that need motion in standard ASL, such as **J** and **Z**, are represented here as static hand symbols. You can also toggle **Auto-Record** to capture samples continuously.
+Opens a maximized Tkinter GUI with a live webcam feed. Enter a letter or word label, then press <kbd>S</kbd> (or click **Save Sample**) to record a sample. Each sample converts the 21 MediaPipe hand landmarks into 42 wrist-relative, scale-invariant coordinates and appends them as a row in `data/asl_data.csv`. Hand detection uses 0.7 confidence thresholds, and the on-screen skeleton is smoothed across frames with display-only averaged coordinates while the saved landmarks stay raw. Letters that need motion in standard ASL, such as **J** and **Z**, are represented here as static hand symbols. You can also toggle **Auto-Record** to capture samples continuously. GUI colors come from a `THEME` dictionary defined in the script.
 
 * **Shortcuts:** <kbd>Enter</kbd> = set active letter · <kbd>S</kbd> = save sample · <kbd>Backspace</kbd> = undo last sample · <kbd>Delete</kbd> = delete all samples for active letter · <kbd>Esc</kbd> = quit
 
@@ -103,7 +106,7 @@ Loads `models/asl_model.joblib`, predicts your sign live from the webcam, smooth
     ```bash
     sudo apt install python3-tk
     ```
-* **Internet connection on first run** to download the word list. If the download fails, the app falls back to a small built-in word list.
+* **Internet connection only if `data/words.txt` is missing** — the app then downloads the word list automatically and falls back to a small built-in list if the download fails. The word list is already included in the repository.
 
 ---
 
@@ -133,7 +136,7 @@ python train_model.py
 python run_main.py
 ```
 
-The word list is downloaded automatically on first run. To refresh it manually, run:
+If `data/words.txt` is missing, it is downloaded automatically on first run. To refresh it manually, run:
 
 ```bash
 python word_data.py
@@ -149,7 +152,7 @@ python word_data.py
   The project originally started as an image-based ASL classifier using cropped hand photos and a Google Teachable Machine Keras model (`Model/keras_model.h5`, `Model/labels.txt`, and `images/`). Processing full image pixels proved too laggy and sensitive to background/lighting changes, so the image approach—along with a scratch `path_test.py` file—was removed entirely in favor of 21-point geometric hand landmarks.
 ---
 * **Phase 1: Random Forest + `pickle`:**  
-  Built a single Random Forest classifier saved as `models/asl_model.pkl` using Python's `pickle`.
+  Built a single Random Forest classifier saved as `models/legacy_asl_model.pkl` using Python's `pickle`.
   * Trainer: `trainmodel(randomforest).py` → renamed to `legacy/train_randomforest(usingpickle).py`
   * Tester: `test_randomforest.py` → renamed to `legacy/test_randomforest(usingpickle).py`
 ---
@@ -171,7 +174,10 @@ python word_data.py
   Added OS-level typing to `run_main.py` via `pyautogui`. Pressing <kbd>T</kbd> originally started a 3-second countdown before typing the compiled sentence.
 ---
 * **Phase 6: Dataset and Usability Improvements:**  
-  Expanded the dataset to **7,916 samples across 28 classes**. Added **M** using a consistent tucked-thumb shape so it no longer gets confused with S, N, and T; added **J** and **Z** as static symbols; added **P** and **Q**. Training now mirrors every sample so both hands work. The translator gained three-word autocomplete from a 9,966-word frequency list, and the typing countdown became a small floating always-on-top popup with 5 seconds.
+  Expanded the dataset to **28 classes**. Added **M** using a consistent tucked-thumb shape so it no longer gets confused with S, N, and T; added **J** and **Z** as static symbols; added **P** and **Q**. Training now mirrors every sample so both hands work. The translator gained three-word autocomplete from a 9,966-word frequency list, and the typing countdown became a small floating always-on-top popup with 5 seconds.
+---
+* **Phase 7: Tracking and UI Polish:**  
+  Added a `THEME` color palette dictionary to the translator and data-collection GUIs. Tuned hand detection thresholds and smoothed the skeleton overlay in `data_collection.py` to cut down on camera jitter. Added more samples for lookalike signs, bringing the dataset to **8,467 samples across 28 classes**, and renamed the old pickle model to `models/legacy_asl_model.pkl` while updating the legacy scripts to match.
 ---
 ### Where It's Going Next
 1. Collect more samples for the remaining weak or lookalike signs.
@@ -193,7 +199,7 @@ python word_data.py
 | File | Purpose |
 | :--- | :--- |
 | `data_collection.py` | GUI webcam tool that records normalized landmark samples into `data/asl_data.csv` |
-| `data/asl_data.csv` | Collected landmark dataset (7,916 samples, 28 classes) |
+| `data/asl_data.csv` | Collected landmark dataset (8,467 samples, 28 classes) |
 | `legacy/data_collection_cmd.py` | Original command-line collector that `data_collection.py` evolved from |
 
 ### Model Training
