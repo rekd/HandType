@@ -50,7 +50,7 @@ HandType/
 │
 ├── models/
 │   ├── asl_model.joblib                      #active model loaded by run_main.py
-│   └── asl_model.pkl                         #old pickle model, kept for reference
+│   └── legacy_asl_model.pkl                  #old pickle model, kept for reference
 │
 ├── legacy/                                   #older versions kept so project evolution is traceable
 │   ├── data_collection_cmd.py                #CLI collector before the Tkinter GUI
@@ -201,9 +201,9 @@ python word_data.py
 | :--- | :--- |
 | `train_model.py` | GUI trainer that compares 4 classifiers, mirrors samples for both hands, and saves the winner to `models/asl_model.joblib` |
 | `models/asl_model.joblib` | Winning trained classifier (currently K-Nearest Neighbours, 28 classes), loaded by `run_main.py` |
-| `models/asl_model.pkl` | Earlier pickle-format Random Forest model kept for reference |
+| `models/legacy_asl_model.pkl` | Earlier pickle-format Random Forest model kept for reference |
 | `legacy/train_multiple.py` | Intermediate terminal-based 4-model comparison script |
-| `legacy/train_randomforest(usingpickle).py` | Original Random Forest trainer producing `models/asl_model.pkl` |
+| `legacy/train_randomforest(usingpickle).py` | Original Random Forest trainer producing `models/legacy_asl_model.pkl` |
 
 ### Testing & Experiments
 | File | Purpose |

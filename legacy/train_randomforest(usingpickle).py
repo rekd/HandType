@@ -37,7 +37,7 @@ data_dir = os.path.join(base_dir, "data")                          # data/ folde
 models_dir = os.path.join(base_dir, "models")                      # models/ folder
 os.makedirs(models_dir, exist_ok=True)                             # create it if missing
 csv_file = os.path.join(data_dir, "asl_data.csv")
-model_file = os.path.join(models_dir, "asl_model.pkl")
+model_file = os.path.join(models_dir, "legacy_asl_model.pkl")
 
 # Load dataset
 df = pd.read_csv(csv_file, header=None)
@@ -60,4 +60,4 @@ print(classification_report(y_test, preds))
 
 with open(model_file, "wb") as f:
     pickle.dump(model, f)
-print("Saved upgraded model to asl_model.pkl!")
+print("Saved upgraded model to legacy_asl_model.pkl!")
