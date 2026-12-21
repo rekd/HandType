@@ -77,6 +77,16 @@ THEME = {
     "yellow": "#f9e2af",         #waiting for hand
 }
 
+
+#LIVE BUFFER TYPING VARIABLES
+is_live_typing = False                                  #flag indicating if real-time live typing mode is currently active
+live_after_id = None                                    #pending countdown callback, so it can be cancelled
+live_buffer_sign = None                                 #tracks the sign currently being held steadily
+live_buffer_count = 0                                   #number of consecutive frames the current sign has been held
+LIVE_BUFFER_TARGET = 15                                 #short buffer: 15 frames (~0.5s at 30fps) needed before typing
+last_typed_sign = None                                  #debounce lock: prevents repeating the same letter until hand resets
+
+
 def update_suggestions():
     global current_suggestions
 
@@ -202,8 +212,11 @@ def backspace_text():
         sentence_label.config(text="Compiled Text  ➔  [Empty]")
     update_suggestions()
 
-def shrink_tab():
-    main_frame.pack_forget()            #hides video camera and sidebar buttons
+def shrink_tab(show_video=False):
+    if show_video:
+        control_frame.pack_forget()     #live mode: keep the camera, hide only the buttons
+    else:
+        main_frame.pack_forget()        #hides video camera and sidebar buttons
     sentence_label.pack_forget()        #hides sentence bar so only countdown is visible
     suggestion_frame.pack_forget()      #hides word suggestions
 
@@ -214,16 +227,21 @@ def shrink_tab():
         root.state("normal")
 
     #make it a small floating popup at top-left (x=20, y=20)
-    root.geometry("320x100+20+20")
+    root.geometry("400x400+20+20" if show_video else "320x100+20+20")
     root.attributes("-topmost", True)
 
     #center status_label to fill the entire mini popup
     status_label.pack_forget()
-    status_label.pack(fill=tk.BOTH, expand=True)
-    status_label.config(font=("Arial", 20, "bold"), bg=THEME["crust"])
+    if show_video:
+        status_label.pack(side=tk.TOP, fill=tk.X, before=main_frame)
+    else:
+        status_label.pack(fill=tk.BOTH, expand=True)
+    status_label.config(font=("Arial", 14 if show_video else 20, "bold"), bg=THEME["crust"])
 
 def restore_window():
     root.attributes("-topmost", False)  # disable overlay
+
+    main_frame.pack_forget()            #so everything re-docks in the right order
 
     #re-dock status bar at top
     status_label.pack_forget()
@@ -294,18 +312,85 @@ def reset_countdown_flag():
     typing_countdown = False
     restore_window()
 
+#LIVE TYPING WITH SHORT BUFFER MODE
+#function that turns live typing on, or off if it is already running
 def type_live():
     global typing_countdown
-    if typing_countdown:
+    #toggle off if already active or counting down
+    if is_live_typing or live_after_id:                             #is live typing on, or is its countdown running?
+        stop_live_typing()                                          #then turn it off
+        return                                                      #and do nothing else
+    if typing_countdown:                                            #a [T] countdown is running, leave it alone
         return
 
-    if not typed_text.strip():
-        messagebox.showwarning("Warning", "Compile a word or letter first before live typing!")
+    typing_countdown = True                                         #stops the camera loop from changing the status text
+    shrink_tab(show_video=True)                                     #small window that still shows the camera
+    live_countdown_step(5)                                          #5-second countdown to switch to target window
+
+
+#counts down one second at a time, then starts live typing
+def live_countdown_step(seconds_left):
+    global live_after_id                                            #saves the timer so we can cancel it
+    if seconds_left > 0:                                            #still counting down
+        #show the seconds left
+        status_label.config(text=f"Live typing in {seconds_left}s...\nClick target app!", font=("Arial", 14, "bold"), fg=THEME["cyan"])
+        #wait 1000ms (1 second), then run this again with one second less
+        live_after_id = root.after(1000, live_countdown_step, seconds_left - 1)
+    else:                                                           #countdown finished
+        live_after_id = None                                        #no timer is waiting anymore
+        start_live_typing_session()                                 #start typing
+
+
+#switches live mode on and resets the buffer
+def start_live_typing_session():
+    global typing_countdown, is_live_typing, live_buffer_sign, live_buffer_count, last_typed_sign
+    typing_countdown = False                                        #countdown is over
+    is_live_typing = True                                           #live mode is now on
+    live_buffer_sign = None                                         #no sign being held yet
+    live_buffer_count = 0                                           #hold timer starts at zero
+    last_typed_sign = None                                          #nothing typed yet
+
+
+#switches live mode off and brings the full window back
+def stop_live_typing():
+    global typing_countdown, is_live_typing, live_after_id
+    if live_after_id:                                               #if a countdown is still waiting
+        root.after_cancel(live_after_id)                            #cancel it
+        live_after_id = None                                        #and forget it
+    typing_countdown = False                                        #no countdown anymore
+    is_live_typing = False                                          #live mode is now off
+    restore_window()                                                #back to the big window
+
+
+#called once per camera frame while live typing is active
+def live_typing_step():
+    global typed_text, live_buffer_sign, live_buffer_count, last_typed_sign
+
+    if not current_sign:                                            #hand left the view: unlock so a letter can repeat
+        live_buffer_sign, live_buffer_count, last_typed_sign = None, 0, None#reset everything
+        status_label.config(text="LIVE: show a sign\n(click here, then Esc to stop)", fg=THEME["yellow"])
+        return                                                      #nothing to type
+
+    if current_sign != live_buffer_sign:                            #new sign: restart the hold timer
+        live_buffer_sign, live_buffer_count = current_sign, 0       #remember the new sign
+    #count one more frame, but never go above the target
+    live_buffer_count = min(live_buffer_count + 1, LIVE_BUFFER_TARGET)
+
+    #show the sign and how long it has been held
+    status_label.config(text=f"LIVE: {current_sign}  {live_buffer_count}/{LIVE_BUFFER_TARGET}\n(click here, then Esc to stop)", fg=THEME["green_fg"])
+
+    #stop here if not held long enough, or if this sign was already typed
+    if live_buffer_count < LIVE_BUFFER_TARGET or current_sign == last_typed_sign:
+        return
+    if root.focus_displayof() is not None:                          #never type into our own window
+        status_label.config(text="LIVE: click target app!", fg=THEME["peach_fg"])
         return
 
-    typing_countdown = True
-    shrink_tab()
-    countdown_step(5)                   # starts live countdown at 5 seconds
+    before = typed_text                                             #text before adding the sign
+    add_current_sign()                                              #same spacing rules as the Add button
+    pyautogui.write(typed_text[len(before):])                       #send only the new characters
+    last_typed_sign = current_sign                                  #lock it so it is not typed again
+
 
 #making a window
 root = tk.Tk()                                                          #root is our window
@@ -388,14 +473,14 @@ clear_btn = tk.Button(control_frame, text="Clear All [DEL]", font=("Arial", 14, 
                       bg=THEME["red_bg"], fg=THEME["red_fg"], width=22, command=clear_text)
 clear_btn.pack(pady=8, ipady=6)
 
-#orange button types the compiled word onto the OS keyboard after 3 seconds
+#orange button types the compiled word onto the OS keyboard after 5 seconds
 type_btn = tk.Button(control_frame, text="Type to Keyboard [T]", font=("Arial", 14, "bold"), 
                      bg=THEME["peach_bg"], fg=THEME["peach_fg"], width=22, command=type_to_keyboard)
 type_btn.pack(pady=8, ipady=6)
 
-#cyan button types the compiled word onto the OS keyboard after 3 seconds
+#cyan button types the compiled word onto the OS keyboard in real-time as you hold a sign steadily for 0.5 seconds
 typelive_btn = tk.Button(control_frame, text="Live Type [L]", font=("Arial", 14, "bold"), 
-                     bg=THEME["cyan_bg"], fg=THEME["cyan_fg"], width=22, command=type_to_keyboard)
+                     bg=THEME["cyan_bg"], fg=THEME["cyan_fg"], width=22, command=type_live)
 typelive_btn.pack(pady=8, ipady=6)
 
 
@@ -407,6 +492,10 @@ quit_btn.pack(side=tk.BOTTOM, pady=10, ipady=6)
 
 #handles keyboard shortcuts inside the tkinter window
 def on_key_press(event):
+    if is_live_typing or live_after_id:                                 #in live mode only L / Esc do anything
+        if event.keysym in ("l", "L", "Escape"):
+            stop_live_typing()
+        return
     if event.keysym in ("Return", "KP_Enter", "s", "S"):                #Enter or S adds current sign to compiled text
         add_current_sign()
     elif event.keysym == "space":                                       #Spacebar adds a space between words
@@ -425,6 +514,8 @@ def on_key_press(event):
         apply_suggestion(1)
     elif event.keysym in ("3", "KP_3"):
         apply_suggestion(2)
+    elif event.keysym in ("l", "L"):                                    #L triggers 5-second countdown to type compiled word onto keyboard
+        type_live()
 
 root.bind("<KeyPress>", on_key_press)
 
@@ -454,7 +545,7 @@ def update_frame():
             prediction_history.append(predicted_label)
             current_sign = Counter(prediction_history).most_common(1)[0][0]     #most frequent sign in last 10 frames
 
-            if not typing_countdown:
+            if not typing_countdown and not is_live_typing:
                 status_label.config(
                     text=f"Detected Sign: '{current_sign}'  |  Confidence: {current_confidence:.1f}%  (Press [Enter] or [S] to Add)",
                     fg=THEME["green_fg"]
@@ -463,8 +554,11 @@ def update_frame():
             prediction_history.clear()                                  #clear history when hand leaves camera view
             current_sign = ""
             current_confidence = 0.0
-            if not typing_countdown:
+            if not typing_countdown and not is_live_typing:
                 status_label.config(text="Waiting for hand...", fg=THEME["yellow"])
+
+        if is_live_typing:
+            live_typing_step()
 
         #make sure bottom compiled text wraps cleanly if a long sentence is built
         sentence_label.config(wraplength=max(root.winfo_width() - 40, 200))
