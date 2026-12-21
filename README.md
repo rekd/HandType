@@ -40,6 +40,7 @@ A real-time **American Sign Language (ASL) recognition** app built with a webcam
 - [ ] Support punctuation signs alongside letters and words
 - [ ] Add an in-app visual reference legend showing hand shapes for all supported signs
 - [ ] Add Text-to-Speech
+- [ ] Accept a prediction only if the hand is close enough to that sign's training samples
 
 ---
 
