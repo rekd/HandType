@@ -5,7 +5,7 @@ import joblib               #save model in joblib format (fromsklearn)
 import os
 
 from sklearn.model_selection import train_test_split                  #split data to train model
-from sklearn.metrics import accuracy_score, classification_report     #for model performance output
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix     #for model performance output
 from sklearn.ensemble import RandomForestClassifier                   #random forest classifier making decision trees to vote on letter
 from sklearn.svm import SVC                                           #support vector classifier draws smooth curved geometric boundaries between different hand shapes
 from sklearn.neural_network import MLPClassifier                      #a neural network classifier with layers of connecton neurons
@@ -163,6 +163,16 @@ def log_message(text):
     output_box.config(state=tk.DISABLED)    #locks the text box again so the user cannot accidentally type inside the report
     root.update()                           #refreshes the window immediately so each model's result appears live one by one
 
+#helper function to format a confusion matrix as aligned plain text for the report box
+def format_confusion_matrix(cm, labels):
+    labels = [str(label) for label in labels]
+    column_width = max(6, max(len(label) for label in labels) + 1)
+    header = " " * column_width + "".join(f"{label:>{column_width}}" for label in labels)
+    lines = [header]
+    for label, row in zip(labels, cm):
+        lines.append(f"{label:>{column_width}}" + "".join(f"{int(value):>{column_width}}" for value in row))
+    return "\n".join(lines)
+
 #function that runs when you click the Train button or press Enter
 def run_training():
     #clear any old results from the text box before starting a new training run
@@ -261,6 +271,10 @@ def run_training():
 
         log_message(f"{names:<45} : accuracy = {accuracy * 100:.2f}%  ({accuracy:.4f})  |  confidence = {confidence * 100:.2f}%")
 
+        #28x28 confusion matrix: rows are the true signs and columns are the predicted signs
+        cm = confusion_matrix(y_test, y_prediction, labels=classifier_model.classes_)
+        log_message(f"\nConfusion Matrix - {names} (rows = true, columns = predicted):\n{format_confusion_matrix(cm, classifier_model.classes_)}")
+
 
 
         if (accuracy, confidence) > (best_accuracy, best_confidence):
@@ -334,9 +348,16 @@ control_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(15, 0))
 report_container = tk.Frame(main_frame, bg="#11111b")
 report_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-#multi-line text box to display accuracy scores and classification_report table
-output_box = tk.Text(report_container, font=("Consolas", 13), bg="#11111b", fg="#ffffff", padx=20, pady=20, state=tk.DISABLED)
-output_box.pack(fill=tk.BOTH, expand=True)
+#multi-line text box to display accuracy scores, confusion matrices and classification_report table
+output_box = tk.Text(report_container, font=("Consolas", 13), bg="#11111b", fg="#ffffff", padx=20, pady=20, state=tk.DISABLED, wrap=tk.NONE)
+output_y_scroll = tk.Scrollbar(report_container, orient=tk.VERTICAL, command=output_box.yview)
+output_x_scroll = tk.Scrollbar(report_container, orient=tk.HORIZONTAL, command=output_box.xview)
+output_box.configure(yscrollcommand=output_y_scroll.set, xscrollcommand=output_x_scroll.set)
+output_box.grid(row=0, column=0, sticky="nsew")
+output_y_scroll.grid(row=0, column=1, sticky="ns")
+output_x_scroll.grid(row=1, column=0, sticky="ew")
+report_container.grid_rowconfigure(0, weight=1)
+report_container.grid_columnconfigure(0, weight=1)
 
 tk.Label(control_frame, text="Training Controls", font=("Arial", 16, "bold"), bg="#2a2a3c", fg="white").pack(pady=10)
 

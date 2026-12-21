@@ -17,6 +17,7 @@ A real-time **American Sign Language (ASL) recognition** app built with a webcam
 - [x] 42 wrist-relative normalized landmark values per sample
 - [x] 123 engineered geometric features derived from those landmarks
 - [x] Side-by-side comparison of Random Forest, SVM, MLP, and KNN, saving the winner with `joblib`
+- [x] Confusion matrix shown for each of the four classifiers after training
 - [x] GUI trainer with jitter-noise testing and confidence-based tie-breaking
 - [x] Both hands supported by mirroring every sample during training and testing
 - [x] 28 trained classes, including M, J, Z, P, Q, Hello, and Okay

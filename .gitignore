@@ -20,3 +20,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Project report drafts and exports
+report/
