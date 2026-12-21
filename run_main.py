@@ -69,6 +69,7 @@ THEME = {
     "mauve_bg": "#3f2d4e", "mauve_fg": "#cba6f7",   #backspace 
     "red_bg": "#4d232e",   "red_fg": "#f38ba8",     #clear All 
     "peach_bg": "#4a3328", "peach_fg": "#fab387",   #type to keyboard 
+    "cyan_bg": "#264f5c",  "cyan_fg": "#89dceb",    #type live 
     "quit_bg": "#313244",  "quit_fg": "#cdd6f4",    #quit
 
     #Status accents
@@ -293,6 +294,19 @@ def reset_countdown_flag():
     typing_countdown = False
     restore_window()
 
+def type_live():
+    global typing_countdown
+    if typing_countdown:
+        return
+
+    if not typed_text.strip():
+        messagebox.showwarning("Warning", "Compile a word or letter first before live typing!")
+        return
+
+    typing_countdown = True
+    shrink_tab()
+    countdown_step(5)                   # starts live countdown at 5 seconds
+
 #making a window
 root = tk.Tk()                                                          #root is our window
 root.title(f"Sign Language Translator  |  Active Model: {model_name}")  #shows winning model name in window title bar
@@ -378,6 +392,13 @@ clear_btn.pack(pady=8, ipady=6)
 type_btn = tk.Button(control_frame, text="Type to Keyboard [T]", font=("Arial", 14, "bold"), 
                      bg=THEME["peach_bg"], fg=THEME["peach_fg"], width=22, command=type_to_keyboard)
 type_btn.pack(pady=8, ipady=6)
+
+#cyan button types the compiled word onto the OS keyboard after 3 seconds
+typelive_btn = tk.Button(control_frame, text="Live Type [L]", font=("Arial", 14, "bold"), 
+                     bg=THEME["cyan_bg"], fg=THEME["cyan_fg"], width=22, command=type_to_keyboard)
+typelive_btn.pack(pady=8, ipady=6)
+
+
 
 #dark grey button closes the window
 quit_btn = tk.Button(control_frame, text="Quit [Esc]", font=("Arial", 14, "bold"), 
