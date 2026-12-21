@@ -186,11 +186,7 @@ python word_data.py
   Added a live typing mode (<kbd>L</kbd>) to `run_main.py`. It shows a compact always-on-top window with the camera feed, counts down 5 seconds so you can focus another application, then types signs as you hold them for 15 consecutive frames (~0.5 seconds). A debounce lock and focus check stop repeated signs and self-typing, and <kbd>L</kbd> or <kbd>Esc</kbd> returns to the full window.
 ---
 ### Where It's Going Next
-1. Collect more samples for the remaining weak or lookalike signs.
-2. Streamline keyboard output so typing into external apps feels faster and more seamless.
-3. Collect data and train models directly from the main app.
-4. Move camera index and file paths into a central configuration file.
-5. Add punctuation gestures and an in-app visual sign legend.
+See the [Planned / Not Done Yet](#planned--not-done-yet) checklist in the Feature Checklist above for the current list of unfinished features.
 
 ---
 
