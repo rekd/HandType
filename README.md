@@ -26,6 +26,7 @@ A real-time **American Sign Language (ASL) recognition** app built with a webcam
 - [x] Autocomplete bar with three matching word suggestions from a 9,966-word list
 - [x] Small floating always-on-top countdown popup before keyboard output
 - [x] OS-level virtual keyboard output into any active window using `pyautogui`
+- [x] Live typing mode (`L`) that types each sign directly into the active window after a steady 15-frame hold (~0.5s), with a debounce lock and camera preview
 - [x] `data/` and `models/` directories created automatically if missing
 - [x] Earlier scripts preserved in `legacy/` for traceability
 - [x] More samples for the remaining lookalike signs
@@ -92,7 +93,9 @@ Loads `data/asl_data.csv` and expands each sample from **42** to **123 geometric
 ### 3. Run the Translator -> `run_main.py`
 Loads `models/asl_model.joblib`, predicts your sign live from the webcam, smooths predictions over a 10-frame rolling window to prevent flickering, and displays live confidence percentages. Build words and sentences inside the app. A bottom bar suggests up to three matching words from `data/words.txt`, which you can accept with <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd>. Press <kbd>T</kbd> to start a 5-second countdown inside a small floating popup; the app then types the compiled text into any open application and restores its normal window.
 
-* **Shortcuts:** <kbd>Enter</kbd> / <kbd>S</kbd> = add detected sign · <kbd>Space</kbd> = add space · <kbd>Backspace</kbd> = delete last character · <kbd>Delete</kbd> = clear all · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> = accept word suggestion · <kbd>T</kbd> = type to keyboard · <kbd>Esc</kbd> = quit
+Live typing runs from a small always-on-top window that keeps the camera preview visible. Press <kbd>L</kbd> to start a 5-second countdown, click your target application, and then hold a sign steady: after 15 consecutive frames (about 0.5 seconds at 30 FPS) the new sign is typed into the active window using the same spacing rules as the Add button. A debounce lock prevents the same sign from repeating until the hand resets (leaves the camera view), and the app never types into its own window. Press <kbd>L</kbd> or <kbd>Esc</kbd> to stop live typing and restore the full window.
+
+* **Shortcuts:** <kbd>Enter</kbd> / <kbd>S</kbd> = add detected sign · <kbd>Space</kbd> = add space · <kbd>Backspace</kbd> = delete last character · <kbd>Delete</kbd> = clear all · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> = accept word suggestion · <kbd>T</kbd> = type to keyboard · <kbd>L</kbd> = start/stop live typing · <kbd>Esc</kbd> = quit (or stop live typing)
 
 ---
 
@@ -179,6 +182,9 @@ python word_data.py
 * **Phase 7: Tracking and UI Polish:**  
   Added a `THEME` color palette dictionary to the translator and data-collection GUIs. Tuned hand detection thresholds and smoothed the skeleton overlay in `data_collection.py` to cut down on camera jitter. Added more samples for lookalike signs, bringing the dataset to **8,467 samples across 28 classes**, and renamed the old pickle model to `models/legacy_asl_model.pkl` while updating the legacy scripts to match.
 ---
+* **Phase 8: Live Typing:**  
+  Added a live typing mode (<kbd>L</kbd>) to `run_main.py`. It shows a compact always-on-top window with the camera feed, counts down 5 seconds so you can focus another application, then types signs as you hold them for 15 consecutive frames (~0.5 seconds). A debounce lock and focus check stop repeated signs and self-typing, and <kbd>L</kbd> or <kbd>Esc</kbd> returns to the full window.
+---
 ### Where It's Going Next
 1. Collect more samples for the remaining weak or lookalike signs.
 2. Streamline keyboard output so typing into external apps feels faster and more seamless.
@@ -193,7 +199,7 @@ python word_data.py
 ### Main Program
 | File | Purpose |
 | :--- | :--- |
-| `run_main.py` | Final real-time translator GUI app — the main program you run |
+| `run_main.py` | Final real-time translator GUI app with sentence building, autocomplete, keyboard output, and live typing (<kbd>L</kbd>) — the main program you run |
 
 ### Data Collection
 | File | Purpose |
