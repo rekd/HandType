@@ -30,7 +30,7 @@ A real-time **American Sign Language (ASL) recognition** app built with a webcam
 - [x] Live typing mode (`L`) that types each sign directly into the active window after a steady 15-frame hold (~0.5s), with a debounce lock and camera preview
 - [x] `data/` and `models/` directories created automatically if missing
 - [x] Earlier scripts preserved in `legacy/` for traceability
-- [x] More samples for the remaining lookalike signs
+- [x] 9,175 labelled samples across 28 classes, with extra samples for lookalike signs (C, R, U, and V)
 - [x] Further smooth the typing experience with fewer steps and faster output
 - [x] `THEME` color palette dictionaries in the translator and data-collection GUIs
 - [x] Tuned hand-detection thresholds and visually smoothed skeleton drawing to reduce camera jitter
@@ -51,12 +51,15 @@ A real-time **American Sign Language (ASL) recognition** app built with a webcam
 HandType/
 │
 ├── data/
-│   ├── asl_data.csv                          #8,467 labelled samples across 28 classes
+│   ├── asl_data.csv                          #9,175 labelled samples across 28 classes
 │   └── words.txt                             #9,966 common English words for autocomplete
 │
 ├── models/
 │   ├── asl_model.joblib                      #active model loaded by run_main.py
 │   └── legacy_asl_model.pkl                  #old pickle model, kept for reference
+│
+├── docs/
+│   └── images/                               #README diagrams, sign legend and GUI screenshots
 │
 ├── legacy/                                   #older versions kept so project evolution is traceable
 │   ├── data_collection_cmd.py                #CLI collector before the Tkinter GUI
@@ -80,6 +83,25 @@ HandType/
 
 ---
 
+## Diagrams
+
+<p align="center">
+  <img src="docs/assets/runtime_data_path.png" alt="HandType run-time data path diagram" width="440">
+</p>
+<p align="center"><em>Run-time data path of HandType.</em></p>
+
+<p align="center">
+  <img src="docs/assets/mediapipe_hand_landmarks.png" alt="The 21 MediaPipe hand landmark indices" width="420">
+</p>
+<p align="center"><em>The 21 MediaPipe hand landmark indices used to build each sample.</em></p>
+
+<p align="center">
+  <img src="docs/assets/software_pipeline.png" alt="Software pipeline of the project files" width="440">
+</p>
+<p align="center"><em>Software pipeline across <code>data_collection.py</code>, <code>train_model.py</code>, and <code>run_main.py</code>.</em></p>
+
+---
+
 ## How It Works (3 Steps)
 
 ### 1. Collect Data -> `data_collection.py`
@@ -88,7 +110,7 @@ Opens a maximized Tkinter GUI with a live webcam feed. Enter a letter or word la
 * **Shortcuts:** <kbd>Enter</kbd> = set active letter · <kbd>S</kbd> = save sample · <kbd>Backspace</kbd> = undo last sample · <kbd>Delete</kbd> = delete all samples for active letter · <kbd>Esc</kbd> = quit
 
 ### 2. Train a Model -> `train_model.py`
-Loads `data/asl_data.csv` and expands each sample from **42** to **123 geometric features** (pairwise distances between the thumb tip, adjacent fingertips, and finger base knuckles). Every sample is also mirrored by flipping its x-coordinates, so the model is trained and tested on **both left and right hands**. It compares four classifiers (**Random Forest**, **SVM**, **MLP Neural Network**, and **K-Nearest Neighbours**), evaluates them against synthetic "hand-shake" jitter noise on the test split, breaks ties using prediction confidence, displays the full per-sign report in the GUI, and saves the winning classifier to `models/asl_model.joblib`.
+Loads `data/asl_data.csv` and expands each sample from **42** to **123 geometric features** (pairwise distances between the thumb tip, adjacent fingertips, and finger base knuckles). Every sample is also mirrored by flipping its x-coordinates, so the model is trained and tested on **both left and right hands**. It compares four classifiers (**Random Forest**, **SVM**, **MLP Neural Network**, and **K-Nearest Neighbours** with five distance-weighted neighbours), evaluates them against synthetic "hand-shake" jitter noise on the test split, breaks ties using prediction confidence, displays the full per-sign report in the GUI, and saves the winning classifier to `models/asl_model.joblib`.
 
 * **Shortcuts:** <kbd>Enter</kbd> = train models · <kbd>Esc</kbd> = quit
 
@@ -98,6 +120,25 @@ Loads `models/asl_model.joblib`, predicts your sign live from the webcam, smooth
 Live typing runs from a small always-on-top window that keeps the camera preview visible. Press <kbd>L</kbd> to start a 5-second countdown, click your target application, and then hold a sign steady: after 15 consecutive frames (about 0.5 seconds at 30 FPS) the new sign is typed into the active window using the same spacing rules as the Add button. A debounce lock prevents the same sign from repeating until the hand resets (leaves the camera view), and the app never types into its own window. Press <kbd>L</kbd> or <kbd>Esc</kbd> to stop live typing and restore the full window.
 
 * **Shortcuts:** <kbd>Enter</kbd> / <kbd>S</kbd> = add detected sign · <kbd>Space</kbd> = add space · <kbd>Backspace</kbd> = delete last character · <kbd>Delete</kbd> = clear all · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> = accept word suggestion · <kbd>T</kbd> = type to keyboard · <kbd>L</kbd> = start/stop live typing · <kbd>Esc</kbd> = quit (or stop live typing)
+
+---
+
+## Program Visuals
+
+<p align="center">
+  <img src="docs/assets/data_collection_gui.png" alt="Data collection GUI" width="820">
+</p>
+<p align="center"><em>Data collection interface (<code>data_collection.py</code>).</em></p>
+
+<p align="center">
+  <img src="docs/assets/model_training_gui.png" alt="Model training and comparison GUI" width="820">
+</p>
+<p align="center"><em>Model training and comparison interface (<code>train_model.py</code>).</em></p>
+
+<p align="center">
+  <img src="docs/assets/live_translator_gui.png" alt="Live recognition and typing GUI" width="820">
+</p>
+<p align="center"><em>Live recognition and typing interface (<code>run_main.py</code>).</em></p>
 
 ---
 
@@ -203,14 +244,14 @@ See the [Planned / Not Done Yet](#planned--not-done-yet) checklist in the Featur
 | File | Purpose |
 | :--- | :--- |
 | `data_collection.py` | GUI webcam tool that records normalized landmark samples into `data/asl_data.csv` |
-| `data/asl_data.csv` | Collected landmark dataset (8,467 samples, 28 classes) |
+| `data/asl_data.csv` | Collected landmark dataset (9,175 samples, 28 classes) |
 | `legacy/data_collection_cmd.py` | Original command-line collector that `data_collection.py` evolved from |
 
 ### Model Training
 | File | Purpose |
 | :--- | :--- |
 | `train_model.py` | GUI trainer that compares 4 classifiers, mirrors samples for both hands, and saves the winner to `models/asl_model.joblib` |
-| `models/asl_model.joblib` | Winning trained classifier (currently K-Nearest Neighbours, 28 classes), loaded by `run_main.py` |
+| `models/asl_model.joblib` | Winning trained classifier (currently K-Nearest Neighbours with 5 distance-weighted neighbours, 28 classes), loaded by `run_main.py` |
 | `models/legacy_asl_model.pkl` | Earlier pickle-format Random Forest model kept for reference |
 | `legacy/train_multiple.py` | Intermediate terminal-based 4-model comparison script |
 | `legacy/train_randomforest(usingpickle).py` | Original Random Forest trainer producing `models/legacy_asl_model.pkl` |
@@ -225,6 +266,7 @@ See the [Planned / Not Done Yet](#planned--not-done-yet) checklist in the Featur
 | File | Purpose |
 | :--- | :--- |
 | `data/words.txt` | 9,966 common English words used for autocomplete |
+| `docs/assets/` | Diagrams, GUI screenshots, and the sign legend chart shown in this README |
 | `word_data.py` | Helper that downloads and formats `data/words.txt` |
 | `hand_landmarker.task` | Unused MediaPipe hand landmark asset, kept for reference |
 | `requirements.txt` | Python package list for environment setup |
@@ -236,6 +278,11 @@ See the [Planned / Not Done Yet](#planned--not-done-yet) checklist in the Featur
 ## Sign Legend
 
 The model reads **static hand shapes**. Hold each shape steady in front of the camera with your wrist visible and your hand roughly upright. **J** and **Z** use fixed symbols in this project instead of the moving ASL versions.
+
+<p align="center">
+  <img src="docs/assets/sign_legend.png" alt="Recorded landmark sample for each of the 28 supported sign classes" width="860">
+</p>
+<p align="center"><em>One recorded landmark sample for each of the 28 supported classes.</em></p>
 
 | Sign      | How to make it                                                                                                |
 | :-------- | :------------------------------------------------------------------------------------------------------------ |
