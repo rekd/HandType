@@ -245,8 +245,8 @@ def run_training():
         "Multilayer Perceptron (MLP) Neural Network": MLPClassifier(hidden_layer_sizes=(128, 64), max_iter=1000, random_state=1),
         #2 layers is good, more overkill and first layer should be roughly equal or larger than features and preferably in powers of 2 (123 so 128 size) and next layer should be half of previous
         #max_iter sets max passes or epochs before processing stops, its just a cap
-        "K-Nearest Neighbours": KNeighborsClassifier(n_neighbors=7, weights="distance")
-        #using KNN with comparison of 7 neighbours and weighting by distance from neighbours
+        "K-Nearest Neighbours": KNeighborsClassifier(n_neighbors=5, weights="distance")
+        #using KNN with comparison of 5 neighbours and weighting by distance from neighbours
     }
 
     #initializing winner tracker variables
