@@ -8,6 +8,14 @@ A real-time **American Sign Language (ASL) recognition** app built with a webcam
 
 ---
 
+## Live Demo
+
+https://github.com/user-attachments/assets/089654f2-7c2e-4071-9742-48ea354b4cd1
+
+*Live typing mode: signs are held briefly and typed directly into another application.*
+
+---
+
 ## Feature Checklist
 
 ### Working Now
